@@ -372,7 +372,7 @@
 <body>
     <div class="back-button">
         {% if match_info.playoff_round %}
-        <a href="{{ url_for('playoffs_page') }}">← Back to Playoffs</a>
+        <a href="{{ url_for('wkschedule', week='%g'|format(match_info.week)) }}">← Back to Schedule</a>
         {% elif match_info.is_tournament %}
         <a href="{{ url_for('view_tournament', tournament_id=match_info.tournament) }}">← Back to Tournament</a>
         {% else %}
@@ -394,7 +394,8 @@
                 <span class="score-separator">-</span>
                 <span class="team2-score">{{ match_info.game_scores[1] }}</span>
             </div>
-            <div class="game-label">Game {{ match_info.game_number }} of {{ match_info.total_games }}</div>
+            {# Playoff matches don't show their length, which would give away the result #}
+            <div class="game-label">Game {{ match_info.game_number }}{% if not match_info.playoff_round %} of {{ match_info.total_games }}{% endif %}</div>
         </div>
         {% else %}
         <!-- Head-to-Head: Show set score and game score -->
