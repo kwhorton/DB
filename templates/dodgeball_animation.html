@@ -394,8 +394,8 @@
                 <span class="score-separator">-</span>
                 <span class="team2-score">{{ match_info.game_scores[1] }}</span>
             </div>
-            {# Playoff matches don't show their length, which would give away the result #}
-            <div class="game-label">Game {{ match_info.game_number }}{% if not match_info.playoff_round %} of {{ match_info.total_games }}{% endif %}</div>
+            {# The match's length would give away the result, so it isn't shown #}
+            <div class="game-label">Game {{ match_info.game_number }}</div>
         </div>
         {% else %}
         <!-- Head-to-Head: Show set score and game score -->
