@@ -1,4 +1,5 @@
 {# Playoff round on the schedule page; included by wkschedule.html with `playoff` and `show_results`. #}
+{% from "_series.html" import series_row %}
 <style>
     .po-intro {
         text-align: center;
@@ -185,6 +186,11 @@
                     {% endif %}
                 </tr>
                 {% endfor %}
+                {# A team still shown as "Winner of Match N" keeps the series hidden too #}
+                {% set has_feeder = m.team1.feeder or m.team2.feeder %}
+                {% if show_results or not has_feeder %}
+                {{ series_row(m.series, 'po-series', hidden=has_feeder) }}
+                {% endif %}
             </tbody>
             {% if show_results and m.mvp %}
             <tfoot>
@@ -279,6 +285,7 @@
                     if (tbd) tbd.style.display = known ? 'none' : '';
                     if (real) real.style.display = known ? '' : 'none';
                 });
+                card.querySelectorAll('.po-series').forEach(row => { row.style.display = ready ? '' : 'none'; });
                 if (!ready) {
                     card.dataset.mode = 'hidden';
                     card.dataset.shown = 0;
