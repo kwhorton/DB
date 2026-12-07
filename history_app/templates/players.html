@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import team_link, player_link %}
+{% block title %}Players{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Players</h1>
+<span class="muted">Players were first tracked in 2031. Showing {{ rows|length }} of {{ total }}{% if year %} in {{ year }}{% else %}, career totals{% endif %}.</span></div>
+
+<form class="filters card" method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="Name or ID">
+    <select name="year">
+        <option value="">All seasons (career)</option>
+        {% for y in PLAYER_YEARS %}<option value="{{ y }}" {{ 'selected' if y == year }}>{{ y }}</option>{% endfor %}
+    </select>
+    <select name="team">
+        <option value="">All teams</option>
+        {% for t in teams %}<option {{ 'selected' if t == team_f }}>{{ t }}</option>{% endfor %}
+    </select>
+    <select name="sort">
+        {% for k, l in [('Hits', 'Hits'), ('Catches', 'Catches'), ('Dodges', 'Dodges'), ('Blocks', 'Blocks'), ('GP', 'Games'), ('Throws', 'Throws'), ('HitPct', 'Hit rate'), ('overall', 'Overall rating'), ('name', 'Name')] %}
+        <option value="{{ k }}" {{ 'selected' if k == sort }}>Sort: {{ l }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Show</button>
+</form>
+
+<div class="card scroll-x">
+<table class="data sortable-table">
+    <thead><tr><th class="sortable">Player</th><th class="sortable">Team</th><th class="sortable">Seasons</th>
+        <th class="sortable num">Overall</th><th class="sortable num">GP</th><th class="sortable num">Throws</th>
+        <th class="sortable num">Hits</th><th class="sortable num">Hit %</th><th class="sortable num">Times hit</th>
+        <th class="sortable num">Catches</th><th class="sortable num">Dodges</th><th class="sortable num">Blocks</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr><td>{{ player_link(r.id) }}</td><td>{{ team_link(r.team) }} <span class="muted">{{ r.tier }}</span></td>
+        <td>{{ r.years }}</td><td class="num">{{ r.overall }}</td><td class="num">{{ r.GP }}</td>
+        <td class="num">{{ r.Throws }}</td><td class="num"><b>{{ r.Hits }}</b></td>
+        <td class="num" data-v="{{ r.HitPct }}">{{ '%.1f' % (r.HitPct * 100) }}</td><td class="num">{{ r.HitA }}</td>
+        <td class="num">{{ r.Catches }}</td><td class="num">{{ r.Dodges }}</td><td class="num">{{ r.Blocks }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_macros.html" import team_link, honor_team, finish_badge, move_badge, player_link %}
+{% block title %}{{ year }} {{ league }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    {% if year - 1 in YEARS %}<a href="{{ url_for('season', year=year-1, league=league) }}">← {{ year - 1 }}</a>{% endif %}
+    <h1>{{ year }} season</h1>
+    {% if year + 1 in YEARS %}<a href="{{ url_for('season', year=year+1, league=league) }}">{{ year + 1 }} →</a>{% endif %}
+    <span class="muted">{{ ERAS[year] }}</span>
+</div>
+
+<div class="tabs">
+    {% for lg in leagues %}
+    <a href="{{ url_for('season', year=year, league=lg) }}" class="{{ 'active' if lg == league }}">{{ lg }}</a>
+    {% endfor %}
+</div>
+
+<div class="grid grid-3">
+    <div class="card">
+        <div class="section-title">Playoffs</div>
+        <div class="champ-name"><span class="trophy">🏆</span> {{ honor_team(summary.finish.get(1)) }}</div>
+        <ul class="honor-list" style="margin-top:8px">
+            {% for place, label in [(2, 'Runner-up'), (3, 'Third place'), (4, 'Fourth place')] %}
+            {% if summary.finish.get(place) %}<li><span class="lbl">{{ label }}</span>{{ honor_team(summary.finish.get(place)) }}</li>{% endif %}
+            {% endfor %}
+        </ul>
+        {% if summary.playoffs %}
+        <p class="muted" style="margin-top:10px">Also in the playoffs:
+            {% for h in summary.playoffs %}{{ honor_team(h) }}{{ ', ' if not loop.last }}{% endfor %}</p>
+        {% endif %}
+    </div>
+    <div class="card">
+        <div class="section-title">Scoring</div>
+        <ul class="honor-list">
+            {% for place, label in [(1, 'Scoring champion'), (2, 'Runner-up'), (3, 'Third')] %}
+            <li><span class="lbl">{{ label }}</span>{{ honor_team(summary.scoring.get(place)) }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    <div class="card">
+        <div class="section-title">Division winners</div>
+        <ul class="honor-list">
+            {% for div, d in summary.divisions|dictsort %}
+            <li><span class="lbl">{{ div }}</span><span>{{ honor_team(d.get(1)) }}{% if d.get(2) %} <span class="muted">· {{ d.get(2).team }}</span>{% endif %}</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<div class="card">
+    <div class="section-title">Standings <span class="note">by division · weekly points shaded where a team had the week's best score</span></div>
+    <div class="scroll-x">
+    <table class="data compact">
+        <thead><tr>
+            <th>Div</th><th>Team</th><th class="num">Points</th><th class="ctr">Tier rank</th>
+            <th class="ctr">Tourney wins</th><th>Postseason</th>
+            {% for w in labels %}<th class="ctr">{{ w }}</th>{% endfor %}
+        </tr></thead>
+        <tbody>
+        {% for div, teams in divisions %}
+        <tr class="div-head"><td colspan="{{ 6 + labels|length }}">{{ div }}</td></tr>
+        {% for s in teams %}
+        <tr class="{{ 'row-champ' if s.playoff == 1 }}">
+            <td class="ctr">{{ s.div_rank }}</td>
+            <td>{{ team_link(s.team) }}</td>
+            <td class="num"><b>{{ s.points }}</b></td>
+            <td class="ctr">{{ s.tier_rank|ordinal }}</td>
+            <td class="ctr">{{ s.tourney_wins if s.tourney_wins is not none }}</td>
+            <td>{{ finish_badge(s.playoff) }} {{ move_badge(s) }}</td>
+            {% for v in s.weeks %}
+            <td class="wk-cell {{ 'wk-top' if v is not none and v == weekly_max[loop.index0] and v > 0 }} {{ 'wk-zero' if v == 0 }}">{{ v if v is not none }}</td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+{% if top_players %}
+<div class="card">
+    <div class="section-title">{{ league }} player leaders</div>
+    <div class="grid grid-4">
+        {% for label, players, key in top_players %}
+        <div>
+            <b>{{ label }}</b>
+            <table class="data compact"><tbody>
+            {% for p in players %}
+            <tr><td>{{ player_link(p.id) }}<div class="muted">{{ p.team }}</div></td><td class="num"><b>{{ p[key] }}</b></td></tr>
+            {% endfor %}
+            </tbody></table>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if rules %}
+<div class="card">
+    <div class="section-title">New for {{ year }}</div>
+    <ul style="margin-left:18px">
+    {% for c in rules.changes %}<li style="{{ 'margin-left:20px;list-style:circle' if c.sub }}">{{ c.text }}</li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% endblock %}
