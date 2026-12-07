@@ -1,0 +1,129 @@
+"Team","Level","Division","Notoriety","Score"
+"Seattle","Tier 1","West",5,403.309375
+"Washington","Tier 1","East",5,403.54375
+"Los Angeles","Tier 1","West",5,394.628125
+"Phoenix","Tier 1","West",5,392.990625
+"Orlando","Tier 1","East",5,385.459375
+"Minnesota","Tier 1","Midwest",5,369.753125
+"Milwaukee","Tier 2","Midwest",5,315.834375
+"New Orleans","Tier 2","South",5,306.23125
+"San Francisco","Tier 2","West",5,276.953125
+"Atlanta","Tier 2","South",5,265.109375
+"Dallas","Tier 1","South",4.5,406.003125
+"Portland","Tier 1","West",4.5,361.05
+"San Antonio","Tier 1","South",4.5,362.078125
+"Miami","Tier 2","South",4.5,349.315625
+"Chicago","Tier 1","Midwest",4.5,338.546875
+"Memphis","Tier 1","South",4.5,339.428125
+"Sacramento","Tier 1","West",4,335.328125
+"Philadelphia","Tier 2","East",4,298.146875
+"Indianapolis","Tier 2","Midwest",4.5,242
+"Denver","Tier 2","West",4.5,229.4875
+"New York","Tier 3","East",4.5,212.459375
+"Baltimore","Tier 3","South",4,195.76875
+"Pittsburgh","Tier 3","Midwest",4.5,182.659375
+"Detroit","Tier 4","Midwest",4,175.590625
+"Raleigh","Tier 1","East",4,405.584375
+"Buffalo","Tier 1","Midwest",3,393.4125
+"Mississippi","Tier 1","South",4,382.596875
+"Cincinnati","Tier 1","Midwest",4,383.575
+"Oklahoma City","Tier 1","South",3.5,380.940625
+"Atlantic City","Tier 1","East",3,361.696875
+"Long Island","Tier 1","East",4,352.365625
+"Spokane","Tier 1","West",3.5,325.478125
+"Annapolis","Tier 2","East",2.5,302.15625
+"Richmond","Tier 2","East",3,296.190625
+"Jacksonville","Tier 2","South",4,281.7375
+"Tampa Bay","Tier 2","South",3.5,262.446875
+"Green Bay","Tier 2","Midwest",3.5,259.40625
+"Las Vegas","Tier 2","West",3.5,240.546875
+"Cleveland","Tier 2","East",4,234.559375
+"Charlotte","Tier 2","South",4,217.10625
+"New Jersey","Tier 3","East",4,200.753125
+"Boston","Tier 3","East",3.5,176.303125
+"St. Louis","Tier 4","Midwest",4,160.99375
+"Houston","Tier 4","South",3.5,148.81875
+"San Diego","Tier 4","West",3.5,130.615625
+"Columbus","Tier 1","Midwest",3.5,359.228125
+"Brooklyn","Tier 1","East",3.5,351.021875
+"Des Moines","Tier 3","Midwest",3,282.975
+"Salt Lake City","Tier 2","West",3.5,255.671875
+"West Virginia","Tier 3","Midwest",3,214.846875
+"Charleston","Tier 3","South",3.5,156.796875
+"Wichita","Tier 1","Midwest",2.5,401.5875
+"Grand Rapids","Tier 1","Midwest",3,356.746875
+"Tucson","Tier 1","South",2.5,347.840625
+"Oakland","Tier 1","West",3,304.63125
+"Montgomery","Tier 2","South",2.5,290.696875
+"Kansas City","Tier 2","South",3,215.4375
+"Austin","Tier 3","West",3.5,205.146875
+"San Jose","Tier 3","West",3,164.471875
+"Toronto","Tier 4","East",3,113.471875
+"Montreal","Tier 4","East",3,92.621875
+"Rochester","Tier 1","East",2.5,400.715625
+"Dayton","Tier 1","Midwest",2,341.5125
+"Baton Rouge","Tier 1","South",2,325.11875
+"Colo Springs","Tier 2","West",2.5,285.19375
+"Fargo","Tier 2","West",3,231.434375
+"Fresno","Tier 3","West",3,187.45625
+"Connecticut","Tier 3","East",2.5,180.59375
+"Shreveport","Tier 3","South",2.5,181.115625
+"Louisville","Tier 3","South",2.5,162.4375
+"Syracuse","Tier 3","Midwest",2,144.1
+"Birmingham","Tier 4","South",2.5,106.41875
+"Little Rock","Tier 4","South",2.5,104.5
+"Nashville","Tier 4","South",2.5,93.346875
+"Vancouver","Tier 4","West",2.5,78.771875
+"Anaheim","Tier 4","West",2.5,63.446875
+"Billings","Tier 1","West",2,398.959375
+"Albuquerque","Tier 1","South",2.5,367.575
+"Trenton","Tier 1","East",1.5,330.215625
+"Hawaii","Tier 2","West",3,313.721875
+"WB Scranton","Tier 2","East",2,292.109375
+"Toledo","Tier 2","Midwest",2,275.05
+"Akron","Tier 2","East",1.5,244.59375
+"Rhode Island","Tier 3","East",2,210.946875
+"Virginia Beach","Tier 3","South",2.5,195.671875
+"Omaha","Tier 2","Midwest",2.5,195.85
+"Delaware","Tier 3","East",2.5,189.80625
+"El Paso","Tier 3","West",2,178.290625
+"Savannah","Tier 3","South",2,164.203125
+"S. Illinois","Tier 3","Midwest",1,159.421875
+"Manchester","Tier 3","East",1.5,143.4125
+"Stockton","Tier 3","West",2,134.140625
+"Ft. Worth","Tier 4","South",2,104.81875
+"Alaska","Tier 4","West",2,103.009375
+"Winston-Salem","Tier 4","East",1.5,91.953125
+"Knoxville","Tier 4","South",1.5,42.146875
+"Winnipeg","Tier 4","Midwest",2,36.390625
+"Ottawa","Tier 4","East",2,27.225
+"Bakersfield","Tier 2","West",1.5,285.14375
+"Ft. Wayne","Tier 2","Midwest",1.5,245.26875
+"Ann Arbor","Tier 2","Midwest",1,238.265625
+"S. Dakota","Tier 2","Midwest",1,215.484375
+"Lexington","Tier 3","South",1.5,209.028125
+"Madison","Tier 3","Midwest",1.5,182.9875
+"Santa Fe","Tier 3","West",1.5,168.584375
+"Boise","Tier 3","West",1.5,155.45
+"Springfield","Tier 3","East",1.5,136.41875
+"Lincoln","Tier 3","Midwest",1.5,124.65625
+"Reno","Tier 3","West",2,118.803125
+"Arlington","Tier 4","South",2,87.665625
+"Tacoma","Tier 4","West",1,77.909375
+"Gary","Tier 4","Midwest",1,37.1375
+"Tallahassee","Tier 4","East",1.5,21.615625
+"Mesa","Tier 4","West",1,17.446875
+"Huntington","Tier 2","East",1,287.334375
+"Portland, ME","Tier 2","East",1,282.459375
+"Tulsa","Tier 3","South",1.5,172.24375
+"Morgantown","Tier 3","Midwest",1,165.5625
+"Norman","Tier 4","Midwest",1,92.015625
+"Eugene","Tier 4","West",1,81.446875
+"Macon","Tier 4","East",1,63.85
+"Long Beach","Tier 4","West",1,66.759375
+"Davenport","Tier 4","Midwest",1,63.3875
+"Duluth","Tier 4","Midwest",1,36.69375
+"Pensacola","Tier 4","East",1,30.715625
+"W. Texas","Tier 4","South",1,26.890625
+"Cheyenne","Tier 4","Midwest",1,20.84375
+"Vermont","Tier 4","East",1,21.83125

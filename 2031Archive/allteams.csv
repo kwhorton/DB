@@ -1,0 +1,129 @@
+Team,Level,Division,Notoriety,Score
+Seattle,Tier 1,West,5,400
+Washington,Tier 1,East,5,399.1666666
+Los Angeles,Tier 1,West,5,392.5
+Phoenix,Tier 1,West,5,389.1666666
+Orlando,Tier 1,East,5,383.3333333
+Minnesota,Tier 1,Midwest,5,368.3333333
+Milwaukee,Tier 2,Midwest,5,312.5
+New Orleans,Tier 2,South,5,303.3333333
+San Francisco,Tier 2,West,5,275
+Atlanta,Tier 2,South,5,265
+Dallas,Tier 1,South,4.5,400.8333333
+Portland,Tier 1,West,4.5,359.1666666
+San Antonio,Tier 1,South,4.5,359.1666666
+Miami,Tier 2,South,4.5,345.8333333
+Chicago,Tier 1,Midwest,4.5,336.6666666
+Memphis,Tier 1,South,4.5,335.8333333
+Sacramento,Tier 1,West,4,331.6666666
+Philadelphia,Tier 2,East,4,298.3333333
+Indianapolis,Tier 2,Midwest,4.5,244.1666666
+Denver,Tier 2,West,4.5,230
+New York,Tier 3,East,4.5,210.8333333
+Baltimore,Tier 3,South,4,191.6666666
+Pittsburgh,Tier 3,Midwest,4.5,179.1666666
+Detroit,Tier 4,Midwest,4,175
+Raleigh,Tier 1,East,4,405
+Buffalo,Tier 1,Midwest,3,393.3333333
+Mississippi,Tier 1,South,4,382.5
+Cincinnati,Tier 1,Midwest,4,380
+Oklahoma City,Tier 1,South,3.5,379.1666666
+Atlantic City,Tier 1,East,3,360
+Long Island,Tier 1,East,4,346.6666666
+Spokane,Tier 1,West,3.5,324.1666666
+Annapolis,Tier 2,East,2.5,300
+Richmond,Tier 2,East,3,289.1666666
+Jacksonville,Tier 2,South,4,281.6666666
+Tampa Bay,Tier 2,South,3.5,260.8333333
+Green Bay,Tier 2,Midwest,3.5,257.5
+Las Vegas,Tier 2,West,3.5,240
+Cleveland,Tier 2,East,4,231.6666666
+Charlotte,Tier 2,South,4,215
+New Jersey,Tier 3,East,4,200
+Boston,Tier 3,East,3.5,175
+St. Louis,Tier 4,Midwest,4,160
+Houston,Tier 4,South,3.5,145
+San Diego,Tier 4,West,3.5,130
+Columbus,Tier 1,Midwest,3.5,356.6666666
+Brooklyn,Tier 1,East,3.5,345.8333333
+Des Moines,Tier 3,Midwest,3,282.5
+Salt Lake City,Tier 2,West,3.5,252.5
+West Virginia,Tier 3,Midwest,3,213.3333333
+Charleston,Tier 3,South,3.5,155
+Wichita,Tier 1,Midwest,2.5,400.8333333
+Grand Rapids,Tier 1,Midwest,3,351.6666666
+Tucson,Tier 1,South,2.5,343.3333333
+Oakland,Tier 1,West,3,303.3333333
+Montgomery,Tier 2,South,2.5,288.3333333
+Kansas City,Tier 2,South,3,215
+Austin,Tier 3,West,3.5,201.6666666
+San Jose,Tier 3,West,3,163.3333333
+Toronto,Tier 4,East,3,110
+Montreal,Tier 4,East,3,90
+Rochester,Tier 1,East,2.5,397.5
+Dayton,Tier 1,Midwest,2,338.3333333
+Baton Rouge,Tier 1,South,2,325
+Colo Springs,Tier 2,West,2.5,280.8333333
+Fargo,Tier 2,West,3,231.6666666
+Fresno,Tier 3,West,3,186.6666666
+Connecticut,Tier 3,East,2.5,176.6666666
+Shreveport,Tier 3,South,2.5,175
+Louisville,Tier 3,South,2.5,160
+Syracuse,Tier 3,Midwest,2,140.8333333
+Birmingham,Tier 4,South,2.5,102.5
+Little Rock,Tier 4,South,2.5,100.8333333
+Nashville,Tier 4,South,2.5,91.66666667
+Vancouver,Tier 4,West,2.5,78.33333333
+Anaheim,Tier 4,West,2.5,60
+Billings,Tier 1,West,2,397.5
+Albuquerque,Tier 1,South,2.5,366.6666666
+Trenton,Tier 1,East,1.5,325
+Hawaii,Tier 2,West,3,312.5
+WB Scranton,Tier 2,East,2,291.6666666
+Toledo,Tier 2,Midwest,2,279.1666666
+Akron,Tier 2,East,1.5,245.8333333
+Rhode Island,Tier 3,East,2,208.3333333
+Virginia Beach,Tier 3,South,2.5,195.8333333
+Omaha,Tier 2,Midwest,2.5,192.5
+Delaware,Tier 3,East,2.5,189.1666666
+El Paso,Tier 3,West,2,175.8333333
+Savannah,Tier 3,South,2,162.5
+S. Illinois,Tier 3,Midwest,1,159.1666666
+Manchester,Tier 3,East,1.5,141.6666666
+Stockton,Tier 3,West,2,130
+Ft. Worth,Tier 4,South,2,106.6666667
+Alaska,Tier 4,West,2,102.5
+Winston-Salem,Tier 4,East,1.5,87.5
+Knoxville,Tier 4,South,1.5,39.16666667
+Winnipeg,Tier 4,Midwest,2,34.16666667
+Ottawa,Tier 4,East,2,26.66666667
+Bakersfield,Tier 2,West,1.5,284.1666666
+Ft. Wayne,Tier 2,Midwest,1.5,248.3333333
+Ann Arbor,Tier 2,Midwest,1,237.5
+S. Dakota,Tier 2,Midwest,1,212.5
+Lexington,Tier 3,South,1.5,208.3333333
+Madison,Tier 3,Midwest,1.5,181.6666666
+Santa Fe,Tier 3,West,1.5,170
+Boise,Tier 3,West,1.5,155.8333333
+Springfield,Tier 3,East,1.5,134.1666666
+Lincoln,Tier 3,Midwest,1.5,125
+Reno,Tier 3,West,2,120.8333333
+Arlington,Tier 4,South,2,88.33333333
+Tacoma,Tier 4,West,1,73.33333333
+Gary,Tier 4,Midwest,1,34.16666667
+Tallahassee,Tier 4,East,1.5,20
+Mesa,Tier 4,West,1,18.33333333
+Huntington,Tier 2,East,1,288.3333333
+"Portland, ME",Tier 2,East,1,278.3333333
+Tulsa,Tier 3,South,1.5,171.6666666
+Morgantown,Tier 3,Midwest,1,163.3333333
+Norman,Tier 4,Midwest,1,89.16666667
+Eugene,Tier 4,West,1,78.33333333
+Macon,Tier 4,East,1,65.83333333
+Long Beach,Tier 4,West,1,65.83333333
+Davenport,Tier 4,Midwest,1,60.83333333
+Duluth,Tier 4,Midwest,1,31.66666667
+Pensacola,Tier 4,East,1,28.33333333
+W. Texas,Tier 4,South,1,23.33333333
+Cheyenne,Tier 4,Midwest,1,16.66666667
+Vermont,Tier 4,East,1,15
