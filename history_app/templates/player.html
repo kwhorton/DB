@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import team_link, finish_badge %}
+{% block title %}{{ player_name(pid) }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>{{ player_name(pid) }}</h1>
+    <span class="muted">{{ pid }}{% if info.rookie_year %} · class of {{ info.rookie_year }}{% endif %} · {{ lines|length }} season{{ 's' if lines|length > 1 }} tracked</span>
+</div>
+
+<div class="card">
+    <div class="stat-tiles">
+        <div class="tile"><div class="v">{{ career.GP }}</div><div class="k">Games</div></div>
+        <div class="tile"><div class="v">{{ career.Hits }}</div><div class="k">Hits</div></div>
+        <div class="tile"><div class="v">{{ '%.1f%%' % (career.HitPct * 100) }}</div><div class="k">Hit rate</div></div>
+        <div class="tile"><div class="v">{{ career.Catches }}</div><div class="k">Catches</div></div>
+        <div class="tile"><div class="v">{{ career.Dodges }}</div><div class="k">Dodges</div></div>
+        <div class="tile"><div class="v">{{ career.Blocks }}</div><div class="k">Blocks</div></div>
+        <div class="tile"><div class="v">{{ '%.1f%%' % (career.DodgePct * 100) }}</div><div class="k">Survived when targeted</div></div>
+    </div>
+</div>
+
+<div class="card scroll-x">
+    <div class="section-title">Season by season</div>
+    <table class="data">
+        <thead><tr><th>Season</th><th>Team</th><th>Team finish</th>
+            <th class="num">Overall</th><th class="num">Aim</th><th class="num">Throw</th><th class="num">Speed</th><th class="num">Hands</th>
+            <th class="num">GP</th><th class="num">Throws</th><th class="num">Hits</th><th class="num">Hit %</th><th class="num">Caught</th><th class="num">Blocked</th>
+            <th class="num">Targeted</th><th class="num">Times hit</th><th class="num">Dodges</th><th class="num">Blocks</th><th class="num">Catches</th></tr></thead>
+        <tbody>
+        {% for l in lines %}
+        <tr>
+            <td><a href="{{ url_for('season', year=l.year, league=l.tier) }}"><b>{{ l.year }}</b></a></td>
+            <td>{{ team_link(l.team) }} <span class="muted">{{ l.tier }}</span></td>
+            <td>{% if l.team_season %}{{ l.team_season.tier_rank|ordinal }} {{ finish_badge(l.team_season.playoff) }}{% endif %}</td>
+            <td class="num"><b>{{ l.Overall }}</b></td>
+            <td class="num">{{ l.Aim }}</td><td class="num">{{ l.Throw }}</td><td class="num">{{ l.Speed }}</td><td class="num">{{ l.Hands }}</td>
+            <td class="num">{{ l.GP }}</td><td class="num">{{ l.Throws }}</td>
+            <td class="num"><b>{{ l.Hits }}</b> <span class="muted">({{ l.tier_hits_rank|ordinal }})</span></td>
+            <td class="num">{{ '%.1f' % (l.HitPct * 100) }}</td>
+            <td class="num">{{ l.Caught }}</td><td class="num">{{ l.Blocked }}</td>
+            <td class="num">{{ l.Targeted }}</td><td class="num">{{ l.HitA }}</td><td class="num">{{ l.Dodges }}</td>
+            <td class="num">{{ l.Blocks }}</td><td class="num">{{ l.Catches }}</td>
+        </tr>
+        {% endfor %}
+        <tr style="font-weight:bold"><td>Career</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+            <td class="num">{{ career.GP }}</td><td class="num">{{ career.Throws }}</td><td class="num">{{ career.Hits }}</td>
+            <td class="num">{{ '%.1f' % (career.HitPct * 100) }}</td><td class="num">{{ career.Caught }}</td><td class="num">{{ career.Blocked }}</td>
+            <td class="num">{{ career.Targeted }}</td><td class="num">{{ career.HitA }}</td><td class="num">{{ career.Dodges }}</td>
+            <td class="num">{{ career.Blocks }}</td><td class="num">{{ career.Catches }}</td></tr>
+        </tbody>
+    </table>
+    <p class="muted" style="margin-top:10px">The number after Hits is the player's rank in their tier that season.
+        Caught = throws caught by the other team; Blocked = throws blocked; Times hit = hit while targeted.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Rules & eras{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Rules &amp; eras</h1></div>
+
+<div class="card">
+    <div class="section-title">League formats</div>
+    {% for e in eras %}
+    <div class="era">
+        <div class="span">{{ e.start }}–{{ e.end }}</div>
+        <div><b>{{ e.name }}</b><div class="muted">{{ e.leagues|join(' · ') }}</div></div>
+    </div>
+    {% endfor %}
+    <p class="muted" style="margin-top:8px">Simulated in Excel through 2030, in R in 2031, and in Python from 2032. Player stats start in 2031.</p>
+</div>
+
+<div class="card">
+    <div class="section-title">Rule changes</div>
+    {% for r in changes %}
+    <div class="rules-year">
+        <div class="yr"><a href="{{ url_for('season', year=r.year) }}">{{ r.year }}</a></div>
+        <ul>{% for c in r.changes %}<li class="{{ 'sub' if c.sub }}">{{ c.text }}</li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

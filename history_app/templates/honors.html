@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import team_link, honor_team %}
+{% block title %}Wall of Fame · {{ league }}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Wall of Fame</h1><span class="muted">Every season's honors, league by league</span></div>
+<div class="tabs">
+    {% for lg in leagues %}
+    <a href="{{ url_for('honors', league=lg) }}" class="{{ 'active' if lg == league }}">{{ lg }}</a>
+    {% endfor %}
+</div>
+
+<div class="grid grid-4">
+    {% for key, label in [('titles', 'Championships'), ('final_fours', 'Final Fours'), ('scoring', 'Scoring titles'), ('divisions', 'Division titles')] %}
+    <div class="card">
+        <div class="section-title">{{ label }}</div>
+        <table class="data compact"><tbody>
+        {% for team, n in counts[key].most_common(8) %}
+        <tr><td>{{ team_link(team) }}</td><td class="num"><b>{{ n }}</b></td></tr>
+        {% endfor %}
+        </tbody></table>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card scroll-x">
+<table class="data">
+    <thead><tr><th>Season</th><th>Champion</th><th>Runner-up</th><th>Third</th><th>Fourth</th>
+        <th>Scoring champion</th>
+        {% for d in divisions %}<th>{{ d }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for y, s in rows %}
+    <tr>
+        <td><a href="{{ url_for('season', year=y, league=league) }}"><b>{{ y }}</b></a></td>
+        <td><b>{{ honor_team(s.finish.get(1)) }}</b></td>
+        <td>{{ honor_team(s.finish.get(2)) }}</td><td>{{ honor_team(s.finish.get(3)) }}</td><td>{{ honor_team(s.finish.get(4)) }}</td>
+        <td>{{ honor_team(s.scoring.get(1)) }}</td>
+        {% for d in divisions %}<td>{{ honor_team(s.divisions.get(d, {}).get(1)) if s.divisions.get(d) }}</td>{% endfor %}
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

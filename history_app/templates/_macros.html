@@ -1,0 +1,26 @@
+{% macro team_link(name) -%}
+<a href="{{ url_for('team', team=name) }}">{{ name }}</a>
+{%- endmacro %}
+
+{% macro honor_team(h) -%}
+{% if h %}<a href="{{ url_for('team', team=h.team) }}">{{ h.as_name or h.team }}</a>{% else %}<span class="muted">—</span>{% endif %}
+{%- endmacro %}
+
+{% macro finish_badge(place) -%}
+{% if place == 1 %}<span class="badge b-champ">Champion</span>
+{% elif place in (2, 3, 4) %}<span class="badge b-final">{{ place|finish }}</span>
+{% elif place %}<span class="badge b-playoff">Playoffs · {{ place|ordinal }}</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro move_badge(s) -%}
+{% if s.move == 'up' %}<span class="badge b-up">▲ Promoted</span>
+{% elif s.move == 'down' %}<span class="badge b-down">▼ Relegated</span>
+{% elif s.move == 'reorg' %}<span class="badge b-reorg">Re-org → {{ s.next_tier }}</span>
+{% elif s.relegated %}<span class="badge b-down">▼ Relegated</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro player_link(pid) -%}
+<a href="{{ url_for('player', pid=pid) }}">{{ player_name(pid) }}</a>
+{%- endmacro %}

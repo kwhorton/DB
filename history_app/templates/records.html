@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import team_link, player_link %}
+{% block title %}Records{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Records</h1>
+<span class="muted">Season points aren't directly comparable across formats: 2032 had 20 scoring weeks and 2033 had 18, against 16 before.</span></div>
+
+<h2 style="margin:5px 0 12px">Team seasons</h2>
+<div class="grid grid-2">
+    {% for title, scope, rows, key in team_records %}
+    <div class="card">
+        <div class="section-title">{{ title }} <span class="note">{{ scope }}</span></div>
+        <table class="data compact"><tbody>
+        {% for s in rows %}
+        <tr><td>{{ loop.index }}</td><td>{{ team_link(s.team) }}</td>
+            <td><a href="{{ url_for('season', year=s.year, league=s.league) }}">{{ s.year }}</a> <span class="muted">{{ s.league }}</span></td>
+            <td class="num"><b>{{ s[key] }}</b></td></tr>
+        {% endfor %}
+        </tbody></table>
+    </div>
+    {% endfor %}
+</div>
+
+<h2 style="margin:5px 0 12px">Franchises</h2>
+<div class="grid grid-4">
+    {% for title, rows, key in franchise_records %}
+    <div class="card">
+        <div class="section-title">{{ title }}</div>
+        <table class="data compact"><tbody>
+        {% for r in rows %}<tr><td>{{ team_link(r.team) }}</td><td class="num"><b>{{ r[key] }}</b></td></tr>{% endfor %}
+        </tbody></table>
+    </div>
+    {% endfor %}
+    <div class="card" style="grid-column: span 2">
+        <div class="section-title">Longest Tier 1 stays</div>
+        <table class="data compact"><tbody>
+        {% for r in streaks %}<tr><td>{{ team_link(r.team) }}</td><td>{{ r.start }}–{{ r.end }}{% if r.active %} <span class="badge b-up">active</span>{% endif %}</td><td class="num"><b>{{ r.length }}</b> seasons</td></tr>{% endfor %}
+        </tbody></table>
+    </div>
+</div>
+
+<h2 style="margin:5px 0 12px">Players <span class="muted">(2031 onward)</span></h2>
+<div class="grid grid-3">
+    {% for title, rows, key, fmt in player_records %}
+    <div class="card">
+        <div class="section-title">{{ title }}</div>
+        <table class="data compact"><tbody>
+        {% for p in rows %}
+        <tr><td>{{ player_link(p.id) }}<div class="muted">{{ p.team }} · {{ p.year }} · {{ p.tier }}</div></td>
+            <td class="num"><b>{{ '%.1f%%' % (p[key] * 100) if fmt == 'pct' else p[key] }}</b></td></tr>
+        {% endfor %}
+        </tbody></table>
+    </div>
+    {% endfor %}
+    {% for title, rows, key in career_records %}
+    <div class="card">
+        <div class="section-title">{{ title }}</div>
+        <table class="data compact"><tbody>
+        {% for c in rows %}<tr><td>{{ player_link(c.id) }}<div class="muted">{{ c.seasons }} season{{ 's' if c.seasons > 1 }}</div></td><td class="num"><b>{{ c[key] }}</b></td></tr>{% endfor %}
+        </tbody></table>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

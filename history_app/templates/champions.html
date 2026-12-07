@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import honor_team %}
+{% block title %}Champions{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Champions by season</h1>
+<span class="muted">Playoff champions of every league. 2023–2026 had Tier 1 and four regional leagues.</span></div>
+<div class="card scroll-x">
+<table class="data">
+    <thead><tr><th>Season</th><th>Format</th><th>Champions</th></tr></thead>
+    <tbody>
+    {% for year, cells in rows %}
+    <tr>
+        <td><a href="{{ url_for('season', year=year) }}"><b>{{ year }}</b></a></td>
+        <td class="muted">{{ ERAS[year] }}</td>
+        <td>
+            {% for league, champ in cells %}
+            <div style="display:inline-block; min-width:220px; padding:2px 0">
+                <span class="muted">{{ league }}:</span> <b>{{ honor_team(champ) }}</b>
+            </div>
+            {% endfor %}
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

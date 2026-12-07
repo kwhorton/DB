@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}League History{% endblock %} · League History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='history.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    {% set ep = request.endpoint %}
+    <div class="global-header">
+        <div class="header-content">
+            <a class="app-title" href="{{ url_for('home') }}">League History<small>{{ YEARS[0] }}–{{ YEARS[-1] }}</small></a>
+            <nav class="nav-links">
+                <a href="{{ url_for('home') }}" class="{{ 'active' if ep == 'home' }}">Home</a>
+                <a href="{{ url_for('season', year=CURRENT) }}" class="{{ 'active' if ep == 'season' }}">Seasons</a>
+                <a href="{{ url_for('champions') }}" class="{{ 'active' if ep == 'champions' }}">Champions</a>
+                <a href="{{ url_for('honors') }}" class="{{ 'active' if ep == 'honors' }}">Wall of Fame</a>
+                <a href="{{ url_for('teams') }}" class="{{ 'active' if ep in ('teams', 'team') }}">Franchises</a>
+                <a href="{{ url_for('players') }}" class="{{ 'active' if ep in ('players', 'player') }}">Players</a>
+                <a href="{{ url_for('records') }}" class="{{ 'active' if ep == 'records' }}">Records</a>
+                <a href="{{ url_for('rules') }}" class="{{ 'active' if ep == 'rules' }}">Rules &amp; Eras</a>
+            </nav>
+            <form class="year-jump" action="{{ url_for('season_pick') }}">
+                <label for="yearJump">Season:</label>
+                <select id="yearJump" name="year" onchange="this.form.submit()">
+                    {% for y in YEARS|reverse %}
+                    <option value="{{ y }}" {% if year is defined and year == y %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </div>
+    <div class="page-content"><div class="page-content-inner">
+        {% block content %}{% endblock %}
+    </div></div>
+    <script>
+    // Click a th.sortable to sort its table by that column
+    document.querySelectorAll('table.sortable-table').forEach(table => {
+        table.querySelectorAll('th.sortable').forEach((th, _) => {
+            th.addEventListener('click', () => {
+                const idx = Array.from(th.parentNode.children).indexOf(th);
+                const body = table.tBodies[0];
+                const rows = Array.from(body.rows);
+                const asc = th.dataset.dir !== 'asc';
+                th.parentNode.querySelectorAll('th').forEach(h => delete h.dataset.dir);
+                th.dataset.dir = asc ? 'asc' : 'desc';
+                const val = r => {
+                    const c = r.cells[idx];
+                    const v = c.dataset.v !== undefined ? c.dataset.v : c.textContent.trim();
+                    const n = parseFloat(v);
+                    return isNaN(n) ? v.toLowerCase() : n;
+                };
+                rows.sort((a, b) => {
+                    const x = val(a), y = val(b);
+                    return (x > y ? 1 : x < y ? -1 : 0) * (asc ? 1 : -1);
+                });
+                rows.forEach(r => body.appendChild(r));
+            });
+        });
+    });
+    </script>
+</body>
+</html>
