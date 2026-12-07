@@ -2,7 +2,10 @@
 
 {% block title %}Schedule{% endblock %}
 
+{% from "_series.html" import series_style, series_row %}
+
 {% block head %}
+    {{ series_style() }}
     <style>
         .schedule-container {
             max-width: 1200px;
@@ -552,6 +555,7 @@
                             {% endfor %}
                             {% endif %} 
                         </tr>
+                        {{ series_row(event.series) }}
                     </tbody>
                     {% if show_results and event.mvp %}
                     <tfoot>

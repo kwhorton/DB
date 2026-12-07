@@ -12,6 +12,7 @@ from awards import (TierAwards, KINDS, OFFENSE_WEIGHTS, DEFENSE_WEIGHTS,
                     QUALIFY_SHARE, HOT_WEEKS, MATCH_WIN_BONUS, match_mvp, event_leaders)
 from trends import player_trends, team_trends
 from team_locations import TEAM_LOCATIONS
+from head_to_head import head_to_head
 
 # Load all tiers data
 with open("season_all_tiers.pkl", "rb") as f:
@@ -78,6 +79,16 @@ def stat_line(impact):
     return ' · '.join([plural(impact.hits, 'hit', 'hits'),
                        'hit ' + plural(impact.hit_by, 'time', 'times'),
                        plural(impact.catches, 'catch', 'catches')])
+
+def series_info(team_a, team_b, week, current_week):
+    """The two teams' season series entering `week`, with links to watch
+    each earlier meeting."""
+    tier = session.get('current_tier', 'Tier 1')
+    series = head_to_head(tier, all_tiers_data[tier], team_a, team_b, week, current_week)
+    for m in series['meetings']:
+        endpoint, args = m.pop('link') or (None, None)
+        m['url'] = url_for(endpoint, **args) if endpoint else None
+    return series
 
 def match_mvp_info(match):
     mvp = match_mvp(match)
@@ -364,6 +375,8 @@ def wkschedule(week = None):
             event.team1_place = division_place(event.team1, teams, n, rating_week)
             event.team2_place = division_place(event.team2, teams, n, rating_week)
             event.mvp = match_mvp_info(event) if show_results else None
+            event.series = series_info(event.team1.team_name, event.team2.team_name,
+                                       week_num, current_week)
           
 
         return render_template('wkschedule.html', week=week_num, is_tournament=False,
@@ -471,6 +484,7 @@ def playoff_week_info(week_num, current_week):
             'winner': m.winner,
             'games': [g.winner for g in m.games],
             'mvp': match_mvp_info(m) if info['played'] else None,
+            'series': series_info(m.team1.team_name, m.team2.team_name, week_num, current_week),
         })
     info['stages'] = [{'label': label, 'matches': list(group)}
                       for label, group in groupby(matches, key=lambda m: m['label'])]
@@ -526,7 +540,9 @@ def view_tournament(tournament_id):
                 'team2_score': match.match_score[1],
                 'winner': match.winner,
                 'games': [{'winner': game.winner} for game in match.games],
-                'mvp': match_mvp_info(match)
+                'mvp': match_mvp_info(match),
+                'series': series_info(match.team1.team_name, match.team2.team_name,
+                                      tourney.week, current_week)
             }
             tournament_data['matches'].append(match_data)
         else:

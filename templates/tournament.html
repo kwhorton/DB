@@ -365,6 +365,24 @@
             white-space: nowrap;
         }
 
+        /* Season series between the two teams, entering this week */
+        .match-series {
+            padding: 4px 10px;
+            border-top: 1px solid #e3e6f7;
+            background: #f6f7fd;
+            font-size: 11px;
+            color: #555;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: help;
+        }
+
+        .match-series.none {
+            color: #999;
+            font-style: italic;
+        }
+
         /* MVPs */
         .match-mvp {
             padding: 5px 10px;
@@ -755,9 +773,19 @@
                         <span class="team-name">${teamLabel(match.team2_name)}</span>
                         ${team2ScoresHTML}
                     </div>
+                    ${seriesHTML(match.series)}
                     ${mvp}
                 </div>
             `;
+        }
+
+        // One line under the teams; hover lists each earlier meeting
+        function seriesHTML(series) {
+            if (!series) return '';
+            const lines = series.meetings.map(m =>
+                `${m.week_label} · ${m.event}: ${series.team_a} ${m.score_a}–${m.score_b} ${series.team_b}`);
+            const tip = lines.length ? lines.join('\n') : 'No earlier meetings this season';
+            return `<div class="match-series ${series.meetings.length ? '' : 'none'}" title="${tip}">Series: ${series.summary}</div>`;
         }
 
         function signed(value) {
