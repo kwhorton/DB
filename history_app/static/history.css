@@ -97,3 +97,26 @@ th.sortable:hover { color: #667eea; }
 .rules-year li.sub { margin-left: 20px; list-style: circle; color: #555; }
 .era { display: flex; gap: 15px; align-items: center; padding: 10px 0; }
 .era .span { font-weight: bold; min-width: 110px; }
+
+/* Trophy case: one shelf per tier; trophies shrink from Tier 1 down */
+.trophy-shelf { margin-bottom: 18px; }
+.trophy-shelf:last-child { margin-bottom: 0; }
+.shelf-label { font-weight: bold; color: #555; font-size: 14px; margin-bottom: 8px; }
+.trophy-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+    padding-bottom: 10px; border-bottom: 6px solid #e4ddd0; }
+.trophy-item { border-radius: 8px; text-align: center; border: 2px solid; display: flex;
+    flex-direction: column; align-items: center; justify-content: flex-end; line-height: 1.2; }
+.trophy-item .t-year { font-weight: bold; }
+.trophy-item .t-league { opacity: .75; }
+.lv1 { width: 150px; min-height: 150px; padding: 12px 8px; }
+.lv1 .t-icon { font-size: 52px; } .lv1 .t-year { font-size: 18px; } .lv1 .t-title { font-size: 14px; } .lv1 .t-league { font-size: 12px; }
+.lv2 { width: 122px; min-height: 120px; padding: 10px 6px; }
+.lv2 .t-icon { font-size: 38px; } .lv2 .t-year { font-size: 15px; } .lv2 .t-title { font-size: 12px; } .lv2 .t-league { font-size: 11px; }
+.lv3 { width: 100px; min-height: 96px; padding: 8px 5px; }
+.lv3 .t-icon { font-size: 28px; } .lv3 .t-year { font-size: 13px; } .lv3 .t-title { font-size: 11px; } .lv3 .t-league { font-size: 10px; }
+.lv4 { width: 84px; min-height: 78px; padding: 6px 4px; }
+.lv4 .t-icon { font-size: 21px; } .lv4 .t-year { font-size: 12px; } .lv4 .t-title { font-size: 10px; } .lv4 .t-league { font-size: 9px; }
+.m-gold { background: linear-gradient(180deg, #fff8dc, #ffe58a); border-color: #d4a017; color: #5d4300; }
+.m-silver { background: linear-gradient(180deg, #fafafa, #dfe3e8); border-color: #a7adb5; color: #3d4248; }
+.m-bronze { background: linear-gradient(180deg, #fdf1e7, #f0c9a5); border-color: #b87333; color: #5b3214; }
+.m-steel { background: linear-gradient(180deg, #f4f7fb, #d5dee9); border-color: #7f93ab; color: #33465c; }

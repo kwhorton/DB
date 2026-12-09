@@ -232,13 +232,60 @@ def teams():
     return render_template('teams.html', rows=rows)
 
 
+def honor_level(h):
+    """1 for Tier 1, 2 for Tier 2 and the regional leagues, and so on."""
+    league = h['league']
+    return int(league.split()[-1]) if league.startswith('Tier ') else 2
+
+
+# (award, place) -> trophy title, icon, metal; listed in display order
+TROPHIES = {
+    ('Finish', 1): ('Champions', '🏆', 'gold'),
+    ('Finish', 2): ('Runners-Up', '🏆', 'silver'),
+    ('Finish', 3): ('Third Place', '🏆', 'bronze'),
+    ('Finish', 4): ('Fourth Place', '🏆', 'steel'),
+    ('Scoring', 1): ('Scoring Champions', '🎯', 'gold'),
+    ('Scoring', 2): ('Scoring Runners-Up', '🎯', 'silver'),
+    ('Scoring', 3): ('Scoring Third Place', '🎯', 'bronze'),
+    ('Division', 1): ('Division Champions', '🚩', 'gold'),
+    ('Division', 2): ('Division Runners-Up', '🚩', 'silver'),
+}
+TROPHY_ORDER = list(TROPHIES)
+
+
+def trophy_case(honors):
+    """[{level, leagues, items}] best tier first. Each item is one trophy; within
+    a tier, playoff finishes come first, then scoring, then division honors."""
+    groups = defaultdict(list)
+    for h in honors:
+        key = (h['award'], h['place'])
+        if key not in TROPHIES:
+            continue                       # 'Playoffs' (made the field) isn't a trophy
+        title, icon, metal = TROPHIES[key]
+        if h['award'] == 'Division':
+            title = f"{h['division']} {'Champions' if h['place'] == 1 else 'Runners-Up'}"
+        groups[honor_level(h)].append({
+            'year': h['year'], 'league': h['league'], 'title': title, 'icon': icon,
+            'metal': metal, 'order': TROPHY_ORDER.index(key),
+        })
+    out = []
+    for level in sorted(groups):
+        items = sorted(groups[level], key=lambda t: (t['order'], t['year']))
+        leagues = []
+        for t in sorted(items, key=lambda t: t['league']):
+            if t['league'] not in leagues:
+                leagues.append(t['league'])
+        out.append({'level': level, 'leagues': leagues, 'trophies': items})
+    return out
+
+
 @app.route('/team/<path:team>')
 def team(team):
     if team not in by_team:
         abort(404)
     ss = by_team[team]
     hs = sorted(honors_by_team[team], key=lambda h: (h['year'], h['league']))
-    trophies = [h for h in hs if (h['award'] in ('Finish', 'Scoring') and h['place'] == 1)]
+    trophies = trophy_case(hs)
     # Path through the tiers, for the journey chart
     journey = [{'year': s['year'], 'level': s['level'], 'league': s['league'],
                 'rank': s['tier_rank'], 'playoff': s['playoff']} for s in ss]

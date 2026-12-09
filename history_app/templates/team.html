@@ -50,11 +50,21 @@
 
 {% if trophies %}
 <div class="card">
-    <div class="section-title">Trophy case</div>
-    {% for h in trophies %}
-    <span class="badge {{ 'b-champ' if h.award == 'Finish' else 'b-score' }}" style="margin:3px; font-size:13px">
-        {{ '🏆' if h.award == 'Finish' else '🎯' }} {{ h.year }} {{ h.league }} {{ 'Champions' if h.award == 'Finish' else 'Scoring Champions' }}
-    </span>
+    <div class="section-title">Trophy case <span class="note">gold = 1st · silver = 2nd · bronze = 3rd · steel = 4th; higher tiers get bigger trophies</span></div>
+    {% for g in trophies %}
+    <div class="trophy-shelf">
+        <div class="shelf-label">{{ g.leagues|join(' · ') }}</div>
+        <div class="trophy-row">
+            {% for t in g.trophies %}
+            <div class="trophy-item lv{{ g.level }} m-{{ t.metal }}" title="{{ t.year }} {{ t.league }} {{ t.title }}">
+                <div class="t-icon">{{ t.icon }}</div>
+                <div class="t-year">{{ t.year }}</div>
+                <div class="t-title">{{ t.title }}</div>
+                {% if g.leagues|length > 1 %}<div class="t-league">{{ t.league }}</div>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
     {% endfor %}
 </div>
 {% endif %}
