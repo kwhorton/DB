@@ -253,14 +253,17 @@ TROPHIES = {
 TROPHY_ORDER = list(TROPHIES)
 
 
-def trophy_case(honors):
-    """[{level, leagues, items}] best tier first. Each item is one trophy; within
-    a tier, playoff finishes come first, then scoring, then division honors."""
+def trophy_case(honors, seasons):
+    """[{level, leagues, trophies}] best tier first, each tier's trophies newest
+    first; within a year, playoff finishes come first, then scoring, then
+    division honors. A season in the playoffs with no other trophy that year
+    gets a playoff-appearance trophy."""
     groups = defaultdict(list)
+    won = set()                             # years with at least one trophy
     for h in honors:
         key = (h['award'], h['place'])
         if key not in TROPHIES:
-            continue                       # 'Playoffs' (made the field) isn't a trophy
+            continue                        # 'Playoffs' honors are handled below
         title, icon, metal = TROPHIES[key]
         if h['award'] == 'Division':
             title = f"{h['division']} {'Champions' if h['place'] == 1 else 'Runners-Up'}"
@@ -268,9 +271,24 @@ def trophy_case(honors):
             'year': h['year'], 'league': h['league'], 'title': title, 'icon': icon,
             'metal': metal, 'order': TROPHY_ORDER.index(key),
         })
+        won.add(h['year'])
+
+    # Playoff appearances: from the season's playoff finish, or the Wall of Fame's
+    # list of playoff teams
+    made = {s['year']: s['league'] for s in seasons if s['playoff'] is not None}
+    for h in honors:
+        if h['award'] == 'Playoffs':
+            made.setdefault(h['year'], h['league'])
+    for year, league in made.items():
+        if year not in won:
+            groups[honor_level({'league': league})].append({
+                'year': year, 'league': league, 'title': 'Playoff Appearance', 'icon': '🎟️',
+                'metal': 'playoff', 'order': len(TROPHY_ORDER),
+            })
+
     out = []
     for level in sorted(groups):
-        items = sorted(groups[level], key=lambda t: (t['order'], t['year']))
+        items = sorted(groups[level], key=lambda t: (-t['year'], t['order']))
         leagues = []
         for t in sorted(items, key=lambda t: t['league']):
             if t['league'] not in leagues:
@@ -285,7 +303,7 @@ def team(team):
         abort(404)
     ss = by_team[team]
     hs = sorted(honors_by_team[team], key=lambda h: (h['year'], h['league']))
-    trophies = trophy_case(hs)
+    trophies = trophy_case(hs, ss)
     # Path through the tiers, for the journey chart
     journey = [{'year': s['year'], 'level': s['level'], 'league': s['league'],
                 'rank': s['tier_rank'], 'playoff': s['playoff']} for s in ss]

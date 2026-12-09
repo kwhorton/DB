@@ -120,3 +120,4 @@ th.sortable:hover { color: #667eea; }
 .m-silver { background: linear-gradient(180deg, #fafafa, #dfe3e8); border-color: #a7adb5; color: #3d4248; }
 .m-bronze { background: linear-gradient(180deg, #fdf1e7, #f0c9a5); border-color: #b87333; color: #5b3214; }
 .m-steel { background: linear-gradient(180deg, #f4f7fb, #d5dee9); border-color: #7f93ab; color: #33465c; }
+.m-playoff { background: linear-gradient(180deg, #f6f7ff, #e3e8ff); border-color: #8f9be6; color: #3949ab; }
