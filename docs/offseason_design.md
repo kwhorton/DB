@@ -1,0 +1,450 @@
+# Offseason Design: Player Development and Roster Moves
+
+Status: **design, not yet built**. This is the reference for moving from one
+season to the next, starting with 2033 → 2034.
+
+Every number marked *(start)* is a starting value to be tuned in the test
+harness (section 9) before the real offseason is run.
+
+---
+
+## 1. Decisions so far
+
+| Topic | Decision |
+|---|---|
+| Development model | Age curve + hidden per-player traits + attribute-specific aging + small random breakouts/collapses |
+| Randomness | About ±14 (one standard deviation) in overall yearly change, as in the 2032→2033 offseason |
+| In-season growth | Keep the current weekly updates (`get_improvements`) for every player, whatever their age (about +6 a season) |
+| Hidden traits | Never shown to GMs or in the app |
+| Tier bonus | Players on stronger teams develop slightly faster |
+| League drift | A report each offseason; no automatic correction at first |
+| Who evaluates players | One GM per team, with a philosophy, who cannot see ratings, only stats, impact scores and scouting reports |
+| Roster size | 8 per team, always |
+| Transactions | Capped per team per offseason |
+| Cut players | Can sign anywhere, including another team in the same tier, if invited; or leave the league |
+| Retirement | The player decides, based on age and declining performance |
+| Rookies | Come from high school or college and can start in any tier; GMs see scouting reports, not ratings |
+| Reveal | The offseason is revealed step by step in the app |
+| Deferred | Firing GMs, trades, contracts (section 11) |
+
+---
+
+## 2. Background: what the 2033 data shows
+
+These measurements drove the design. They come from `player_db.pkl` (2032 end
+of season), `roster2033.csv` (2033 start) and `season_all_tiers.pkl` (2033
+season).
+
+**The 2032→2033 offseason change by career season**
+
+| Season entering | 2nd | 3rd | 4th | 5th–6th | 7th–12th | 13th–15th | 16th+ |
+|---|---|---|---|---|---|---|---|
+| Average change | +21.5 | +14.5 | +10.8 | about +5 | about 0 | −5 to −10 | about −20 |
+
+- The spread is about ±14 around those averages.
+- A player's four ratings mostly moved together (about 6 points apart on average).
+- Among players of the same age, higher-rated players gained slightly less.
+
+**The 2033 in-season change** was about +6 for every age group and every tier.
+
+**Last year's numbers can't sustain the league.** A forward projection using
+last year's curve takes an average rookie (134) to only about 253 after 10
+seasons (306 for the top 10%), and the best 2033 rookie (200) to about 319.
+Tier 1 averages 364 today. Today's age pattern seems to come from how the
+league was first populated, not from growth: cohort sizes rise with age. So
+young players need much more room to grow, and that is what the hidden
+ceiling provides (section 3).
+
+**What stats reveal about true rating**
+
+| | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
+|---|---|---|---|---|
+| Full season impact per game vs. true rating (correlation) | 0.68 | 0.72 | 0.64 | 0.61 |
+| One half of the season vs. the other (correlation) | 0.38 | 0.34 | 0.23 | 0.37 |
+
+A full season is informative but noisy. Half a season tells very little. Impact
+is measured against the tier's average, so it does not compare directly across
+tiers.
+
+**Today's tiers**
+
+| Tier | Mean | Std | Min | Max |
+|---|---|---|---|---|
+| Tier 1 | 366 | 33 | 291 | 452 |
+| Tier 2 | 272 | 34 | 195 | 356 |
+| Tier 3 | 189 | 25 | 133 | 256 |
+| Tier 4 | 123 | 22 | 87 | 183 |
+
+These are the targets the league should stay near over the long run.
+
+---
+
+## 3. Player development
+
+### 3.1 Career season
+
+`season = year − (2000 + last two digits of the ID)`. In 2034 a `…33` player is
+in their 2nd season.
+
+### 3.2 Hidden traits (set once, when the player enters the league)
+
+| Trait | Meaning | Draw *(start)* |
+|---|---|---|
+| `ceiling[attr]` | The rating each attribute is growing toward | Overall ceiling is skewed toward high values and correlated with entry rating (≈0.5); each attribute is offset from the overall by N(0, 15) |
+| `peak_shift` | Early bloomer (−) or late bloomer (+), in seasons | N(0, 1.2), clipped to ±3 |
+| `background` | High school or college (this one is visible) | About 60% HS, 40% college |
+
+Overall ceiling targets *(start)*: 50% of players ≤ 250, 75% ≤ 320,
+90% ≤ 380, 98% ≤ 440. Most players top out at Tier 3 or Tier 4 quality.
+
+**Assigning traits to existing players.** Players already in the league get
+traits once, when this is first run. Ceiling = current rating plus the growth
+expected from their age, plus noise; for veterans past their peak, the ceiling
+is about their current rating. `peak_shift` is drawn at random. This is stored,
+so it never changes.
+
+### 3.3 Offseason change for one attribute
+
+Let `e = season − peak_shift` (effective career season) and `r` the current
+rating.
+
+```
+change = growth + decline + tier_bonus + shared_noise + attr_noise + shock
+growth       = rate(e) × max(0, ceiling[attr] − r)
+decline      = −aging[attr](e)
+tier_bonus   = by the tier of the team the player will play for next season
+shared_noise = one draw per player, used by all four attributes
+attr_noise   = one draw per attribute
+shock        = a rare breakout or collapse, shared by all four attributes
+```
+
+**Growth rate `rate(e)`** *(start)*: 0.30, 0.25, 0.22, 0.18, 0.14, 0.10, 0.07,
+0.04 for e = 2 … 9, then 0 from e = 10.
+
+**Attribute aging** *(start)*. This is the drop per offseason once a player is
+past onset. It grows by about 1.5 points each later season.
+
+| Attribute | Onset (effective season) | First-year drop |
+|---|---|---|
+| Speed | 10 | −3 |
+| Throw | 12 | −2 |
+| Aim | 13 | −2 |
+| Hands | 13 | −2 |
+
+Fast players fade first. Aim and Hands, the veteran skills, last longest.
+
+**Tier bonus** *(start)*: Tier 1 +3, Tier 2 +2, Tier 3 +1, Tier 4 0. It uses
+the tier the player will play in next season, because they train with that
+team. That means a call-up helps a player develop.
+
+**Noise** *(start)*: shared N(0, 12), each attribute N(0, 4). The overall
+spread should come out near ±14. Tune it in the harness.
+
+**Shocks** *(start)*: 4% chance of a breakout (+25 to +40), 4% chance of a
+collapse (−20 to −35).
+
+**Floor**: no attribute below 75.
+
+Development runs after signings (section 4). GMs always decide on last
+season's stats, so a new signing can turn out to have peaked, or a cut player
+can take off.
+
+### 3.4 League drift report
+
+After development, compare each tier's mean and standard deviation with the
+targets in section 2. Show any tier more than 10 points off. This is a report
+only, with no automatic correction.
+
+---
+
+## 4. The offseason sequence
+
+| Step | What happens | Shown in the app |
+|---|---|---|
+| 1. Promotion and relegation | Existing `promotion.py` rules. Teams move with their rosters | Yes |
+| 2. Retirements | Players decide (section 5.1) | Yes |
+| 3. Rookie class | New players generated; each team gets its own scouting reports (section 7) | Yes, with an average of all teams' grades |
+| 4. GM cuts | Each GM reviews the roster and makes cuts (section 6) | Yes, with reasons |
+| 5. Cut players decide | Look for a team or leave the league (section 5.2) | Yes |
+| 6. Signing rounds | Teams fill openings round by round (section 8) | Yes, round by round |
+| 7. Training camp (development) | Section 3 runs | Rating changes only; traits stay hidden |
+| 8. Write the new season | `roster2034.csv`, `allteams2034.csv`, `player_db.pkl`, the offseason file | Final rosters |
+
+The rookie class (step 3) comes before cuts, because GMs need to know who is
+available before cutting anyone. They don't know who other teams will cut.
+
+---
+
+## 5. The player side
+
+### 5.1 Retirement
+
+Each player retires with probability `base(season) × modifiers`.
+
+| Season | ≤8 | 9–11 | 12 | 13 | 14 | 15 | 16+ |
+|---|---|---|---|---|---|---|---|
+| Base chance *(start)* | 1% | 3% | 8% | 15% | 25% | 40% | 60% |
+
+Modifiers *(start)*:
+- ×1.5 if impact per game fell from the previous season,
+- ×1.5 if in the bottom quarter of their tier,
+- ×1.3 if the team was relegated.
+
+Players can't see their own rating either. They react to their own stats.
+
+### 5.2 After being cut
+
+The player either leaves immediately or enters the free-agent pool.
+
+| Season | ≤7 | 8–11 | 12+ |
+|---|---|---|---|
+| Chance of leaving immediately *(start)* | 5% | 20% | 50% |
+
+A free agent with no offer by the end of the signing period leaves the league.
+
+### 5.3 Choosing between offers
+
+A player prefers, in order:
+1. the higher tier,
+2. the better-known team (the `Notoriety` column in `allteams`),
+3. a random pick.
+
+A cut player can sign with any team that invites them, including one in the
+tier they were cut from.
+
+---
+
+## 6. General managers
+
+### 6.1 What a GM can see
+
+| Visible | Hidden |
+|---|---|
+| Name, start year, background (HS/college) | All ratings (Aim, Speed, Throw, Hands, overall) |
+| Team and tier history | Ceilings, peak timing and every other hidden trait |
+| Season stat lines (GP, throws, hits, caught, blocks, catches, …) | Other teams' scouting reports |
+| Impact: offense, defense, overall, points above the tier average | Development results until next season's stats arrive |
+| Awards | |
+| Their own scouting reports | |
+
+All stats are public, so a GM can evaluate any player in the league.
+
+### 6.2 Philosophy traits (hidden, set when the GM is created)
+
+| Trait | Scale (0–1) |
+|---|---|
+| `horizon` | Win now (0) ↔ build for later (1): how much they weight projected future value, and so age |
+| `trust_stats` | Trusts scouting (0) ↔ trusts stats (1) |
+| `offense_weight` | How offense and defense impact are weighted |
+| `patience` | How many games before they trust a player's numbers (the shrinkage strength) |
+| `loyalty` | Raises the bar for cutting long-tenured players |
+| `risk` | Prefers a reliable known player (0) ↔ a player with high, uncertain upside (1) |
+| `skill` | How well-tuned their shrinkage and tier conversion are (low skill chases hot streaks) |
+| `scouting` | How noisy their scouting reports are |
+
+Each GM also has a name, the year hired, and a record (left empty now, for GM
+report cards and firing later).
+
+### 6.3 How a GM values a player
+
+1. **Rate per season.** Impact per game above the tier average, blended from
+   offense and defense by `offense_weight`.
+2. **Shrinkage.** Combine the last 3 seasons, weighting recent ones more, and
+   pull thin samples toward average:
+   `estimate = Σ w·games·rate / (Σ w·games + k)`. `k` comes from `patience`;
+   `skill` decides how close the GM's `k` is to the statistically right one.
+3. **Tier conversion.** `value = tier_offset[tier] + estimate`. Every GM starts
+   from a common rule-of-thumb table of tier offsets, then adds their own bias,
+   which is smaller for high-`skill` GMs.
+4. **Aging belief.** Project forward with a common rule-of-thumb aging curve
+   (close to the real one, but blurrier) plus the GM's own bias. `horizon`
+   sets how far ahead they look.
+5. **Players with few games, including rookies.** Use the scouting report,
+   weighted by `1 − trust_stats` and by how few games there are.
+6. **Risk.** `risk` adds or subtracts value based on how uncertain the estimate
+   is.
+
+### 6.4 Cutting players
+
+- Rank the roster by value.
+- For each of the weakest players, compare them with the best free agent this
+  GM can realistically sign. That is the expected pool: the rookie class,
+  players who left their teams, and the GM's guess at how attractive the
+  team's tier is to players.
+- Cut when `best_available − player > threshold`. The threshold rises with
+  `loyalty` × seasons with the team.
+- **Cap: no more than 3 cuts per team per offseason** *(start)*. Retirements
+  don't count against the cap.
+- Every cut logs a reason in plain language, for example "lowest projected
+  value on the roster; 18 below the best available prospect".
+
+---
+
+## 7. Rookies and scouting
+
+**Class size** = expected openings (retirements + expected cuts) × 1.25
+*(start)*, so there are always enough players. That is about 75–95 a year.
+
+**True entry rating** *(start)*, an overall rating with attributes spread
+around it:
+- about 88% from N(130, 20),
+- about 10% from N(185, 20),
+- about 2% from N(230, 20).
+
+**Background.** College players come in more polished (+15 entry rating
+*(start)*) with less growth ahead (−1 to `peak_shift`). High school players
+come in rawer and later-blooming.
+
+**Scouting reports (one per team per rookie):**
+- Grades on a 20–80 scale for current ability and upside, plus a grade for
+  each attribute and a short line of text (for example "quick feet, raw arm").
+- Error = shared noise (every team misreads the same player the same way: hype
+  or under-the-radar) + that team's own noise (based on `scouting`).
+- The app shows the average of all teams' grades. Each GM's report stays
+  private.
+
+**Starting tier.** Whichever team signs them. A rookie with excellent reports
+can sign straight to Tier 1, and one nobody rates waits for a Tier 4 offer.
+Rookies who go unsigned don't enter the league. That's fine, because the class
+includes extra players.
+
+---
+
+## 8. Signing rounds
+
+1. All teams with openings make one offer each to their top target among
+   available players, by their own valuation.
+2. Each player with offers accepts the best one (section 5.3). The other teams
+   try again next round.
+3. Repeat until all rosters are full or no players are left.
+4. If any roster is still short, generate low-rated walk-on rookies to fill it.
+   This should be rare; the harness checks it.
+
+Signing in rounds naturally runs from Tier 1 down, because players prefer
+higher tiers. Each round is one step of the reveal in the app.
+
+---
+
+## 9. Test harness: many offseasons, fast
+
+Running the full game simulation 20 times to tune numbers would be too slow,
+so the harness uses a **fast stat emulator**:
+- Season impact (offense from Aim/Throw, defense from Speed/Hands) relative to
+  the tier average, plus noise.
+- Noise is set to match section 2: about 0.65 correlation between a full
+  season's impact and true rating.
+- Games played are drawn to match 2033 (about 230 a season).
+
+It then runs the whole offseason sequence about 20 times from the real 2033
+league, with several seeds. It checks:
+
+| Check | Target |
+|---|---|
+| Each tier's mean and std | Within about 10 of section 2's table, with no steady drift |
+| Typical career length | 13–16 seasons |
+| Players leaving the league per year | About equal to rookie signings (about 70) |
+| Cuts per year | Reasonable (cap rarely binding) |
+| Walk-ons needed | Almost never |
+| Average age by tier | Tier 1 oldest, Tier 4 youngest, as today |
+| Yearly overall change | Std about 14; averages near section 3's curve |
+| GM skill | Skilled GMs win more over decades, without dominating |
+| Breakouts and collapses | A few a year, not more |
+
+The harness is only for tuning. The real 2034 offseason uses the real 2033
+season's stats.
+
+---
+
+## 10. Data and files
+
+**`player_db.pkl` (`PlayerDB`)** gains new fields. Older entries are read with
+defaults through `getattr`.
+- `background`: 'HS' or 'College'
+- `traits`: `{ceiling: {Aim, Speed, Throw, Hands}, peak_shift}`, hidden
+- `status`: 'active', 'retired' or 'left'
+- `history`: a list of transactions for the player
+- `contract`: `None` for now (section 11)
+
+**`gms.json`**: one entry per team (name, traits, year hired, record).
+
+**`offseason_2034.pkl`**: the full record of each step, used by the app for the
+step-by-step reveal:
+- promotion and relegation,
+- retirements,
+- the rookie class with every team's report,
+- cuts with reasons,
+- free-agent decisions,
+- every signing round,
+- development changes,
+- the drift report.
+
+**New season files**: `roster2034.csv`, `allteams2034.csv`.
+
+**Reproducible**: each offseason uses a fixed random seed (the year), so
+re-running 2033 → 2034 gives the same result.
+
+**Year as a parameter**: `main.py`, `create_teams.py` and the build scripts
+hard-code 2033 today. They'll take the season year as an input.
+
+**Proposed modules**:
+- `development.py`: section 3
+- `rookies.py`: rookies and scouting
+- `gm.py`: GM traits, valuation, cut decisions
+- `market.py`: signing rounds
+- `offseason.py`: runs the sequence and writes the files
+- `offseason_harness.py`: section 9
+
+**App**: a new **Offseason** tab with one step per section 4 row, revealed one
+at a time, like the weekly schedule reveal. `news.py` gets offseason stories
+(notable retirements, surprising cuts, top-graded rookies, big signings).
+
+---
+
+## 11. Later (designed for, not built now)
+
+**Contracts.**
+- When a GM signs a player, it's for a number of years.
+- During the contract the GM can't cut or move the player unless the player
+  agrees.
+- Players may prefer different contract lengths. Young players might take
+  short deals and bet on themselves; veterans might want security.
+- The `contract` field in `PlayerDB` and the transaction log are there so this
+  can be added without changing the data structure. Until then everyone is
+  effectively on a one-year deal.
+
+**Firing GMs.**
+- The GM record (each season's results, and later how their signings turned
+  out using the hidden ratings) feeds a firing decision.
+- Replacements get newly drawn philosophies.
+- The history app can show GM report cards.
+
+**Trades.** Only after the rest is settled.
+
+---
+
+## 12. Build order
+
+1. **Development**: hidden traits (including assigning them to existing
+   players), the offseason change, the drift report, and a first harness with
+   fixed rosters.
+2. **Rookies, scouting, retirement**, and the fast stat emulator.
+3. **GMs, cuts, signing rounds**: the full harness and tuning to the section 9
+   targets.
+4. **The real 2033 → 2034 offseason**: write the 2034 files; make the season
+   year a parameter in `main.py` and the other scripts.
+5. **App Offseason tab** with the step-by-step reveal and news stories.
+6. **Later**: contracts, firing GMs, GM report cards, trades.
+
+---
+
+## 13. Questions still open
+
+1. Within a tier, does signing order matter in the first round? (For example,
+   worst record first, for parity.) The current design has all teams offer at
+   the same time, with ties broken by player preference.
+2. Should unsigned free agents be able to wait a year and come back, instead of
+   leaving for good?
+3. GM names and backgrounds: generate them from `Names.xlsx` like players, or
+   write them yourself?
+4. Is the 3-cut cap right, or should it vary by GM (an aggressive rebuilder
+   vs. a stable organization)?
