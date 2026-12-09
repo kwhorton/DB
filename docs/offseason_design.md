@@ -20,8 +20,11 @@ harness (section 9) before the real offseason is run.
 | League drift | A report each offseason; no automatic correction at first |
 | Who evaluates players | One GM per team, with a philosophy, who cannot see ratings, only stats, impact scores and scouting reports |
 | Roster size | 8 per team, always |
-| Transactions | Capped per team per offseason |
+| Cuts | Every GM cuts at least 1 and at most 3 players each offseason; retirements don't count |
 | Cut players | Can sign anywhere, including another team in the same tier, if invited; or leave the league |
+| Unsigned players | Stay in the free-agent pool and can sign in a later offseason |
+| Signing order | All teams offer at the same time; the player's preference settles competing offers |
+| GM names | Generated from `Names.xlsx`, like player names |
 | Retirement | The player decides, based on age and declining performance |
 | Rookies | Come from high school or college and can start in any tier; GMs see scouting reports, not ratings |
 | Reveal | The offseason is revealed step by step in the app |
@@ -162,12 +165,12 @@ only, with no automatic correction.
 | Step | What happens | Shown in the app |
 |---|---|---|
 | 1. Promotion and relegation | Existing `promotion.py` rules. Teams move with their rosters | Yes |
-| 2. Retirements | Players decide (section 5.1) | Yes |
+| 2. Retirements | Players decide (section 5.1), including unsigned free agents who give up (section 5.4) | Yes |
 | 3. Rookie class | New players generated; each team gets its own scouting reports (section 7) | Yes, with an average of all teams' grades |
 | 4. GM cuts | Each GM reviews the roster and makes cuts (section 6) | Yes, with reasons |
 | 5. Cut players decide | Look for a team or leave the league (section 5.2) | Yes |
-| 6. Signing rounds | Teams fill openings round by round (section 8) | Yes, round by round |
-| 7. Training camp (development) | Section 3 runs | Rating changes only; traits stay hidden |
+| 6. Signing rounds | Teams fill openings round by round from cut players, rookies and players left unsigned in earlier years (section 8) | Yes, round by round |
+| 7. Training camp (development) | Section 3 runs for every player, signed or not | Rating changes only; traits stay hidden |
 | 8. Write the new season | `roster2034.csv`, `allteams2034.csv`, `player_db.pkl`, the offseason file | Final rosters |
 
 The rookie class (step 3) comes before cuts, because GMs need to know who is
@@ -200,7 +203,7 @@ The player either leaves immediately or enters the free-agent pool.
 |---|---|---|---|
 | Chance of leaving immediately *(start)* | 5% | 20% | 50% |
 
-A free agent with no offer by the end of the signing period leaves the league.
+A free agent with no offer by the end of the signing period stays in the pool as **unsigned** (section 5.4).
 
 ### 5.3 Choosing between offers
 
@@ -211,6 +214,21 @@ A player prefers, in order:
 
 A cut player can sign with any team that invites them, including one in the
 tier they were cut from.
+
+### 5.4 Unsigned players
+
+Unsigned players, both cut veterans and rookies nobody signed, stay in the
+free-agent pool and can sign in any later offseason.
+
+- **Giving up.** Each offseason, in step 2, an unsigned player may leave the
+  league for good: the normal retirement chance for their age (5.1), plus 25%
+  after one unsigned year and 50% after two or more *(start)*.
+- **Development.** They still go through training camp (section 3). Instead of
+  a tier bonus they get −2 *(start)*, for a year without a team.
+- **What GMs see.** No new stats, so GMs rely on older seasons (which count for
+  less as they age) and on scouting reports. Each team re-scouts unsigned
+  rookies every year.
+- Their career-season count keeps running from their entry year.
 
 ---
 
@@ -242,7 +260,8 @@ All stats are public, so a GM can evaluate any player in the league.
 | `skill` | How well-tuned their shrinkage and tier conversion are (low skill chases hot streaks) |
 | `scouting` | How noisy their scouting reports are |
 
-Each GM also has a name, the year hired, and a record (left empty now, for GM
+Each GM also has a name (generated from `Names.xlsx` with the same generator
+as player names), the year hired, and a record (left empty now, for GM
 report cards and firing later).
 
 ### 6.3 How a GM values a player
@@ -266,15 +285,19 @@ report cards and firing later).
 
 ### 6.4 Cutting players
 
-- Rank the roster by value.
-- For each of the weakest players, compare them with the best free agent this
-  GM can realistically sign. That is the expected pool: the rookie class,
-  players who left their teams, and the GM's guess at how attractive the
-  team's tier is to players.
-- Cut when `best_available − player > threshold`. The threshold rises with
+Every GM cuts **at least 1 and at most 3** players each offseason.
+Retirements don't count toward either limit.
+
+- Rank the roster by value, adjusted for loyalty: long-tenured players get a
+  boost that grows with `loyalty` × seasons with the team.
+- **Required cut:** the lowest-ranked player.
+- **Further cuts (up to 2 more):** compare each of the next-weakest players
+  with the best free agent this GM can realistically sign. That's the expected
+  pool: the rookie class, unsigned players from earlier years, and the GM's
+  guess at how attractive the team's tier is. Cut when
+  `best_available − player > threshold`. The threshold also rises with
   `loyalty` × seasons with the team.
-- **Cap: no more than 3 cuts per team per offseason** *(start)*. Retirements
-  don't count against the cap.
+- GMs don't know who other teams will cut.
 - Every cut logs a reason in plain language, for example "lowest projected
   value on the roster; 18 below the best available prospect".
 
@@ -282,8 +305,12 @@ report cards and firing later).
 
 ## 7. Rookies and scouting
 
-**Class size** = expected openings (retirements + expected cuts) × 1.25
-*(start)*, so there are always enough players. That is about 75–95 a year.
+**Class size** = expected players leaving the league this offseason
+(retirements, cut players who leave, unsigned players who give up) + 15
+*(start)*. Openings are higher than that, at least 128 a year because of the
+required cuts, but most of them go to cut players signing elsewhere. Unsigned
+players carry over, so the harness checks that the pool neither runs dry nor
+balloons.
 
 **True entry rating** *(start)*, an overall rating with attributes spread
 around it:
@@ -305,8 +332,8 @@ come in rawer and later-blooming.
 
 **Starting tier.** Whichever team signs them. A rookie with excellent reports
 can sign straight to Tier 1, and one nobody rates waits for a Tier 4 offer.
-Rookies who go unsigned don't enter the league. That's fine, because the class
-includes extra players.
+Rookies who go unsigned stay in the pool (section 5.4) and can be signed in a
+later year.
 
 ---
 
@@ -316,7 +343,8 @@ includes extra players.
    available players, by their own valuation.
 2. Each player with offers accepts the best one (section 5.3). The other teams
    try again next round.
-3. Repeat until all rosters are full or no players are left.
+3. Repeat until all rosters are full or no players are left. Anyone still
+   available stays in the pool as unsigned.
 4. If any roster is still short, generate low-rated walk-on rookies to fill it.
    This should be rare; the harness checks it.
 
@@ -343,7 +371,8 @@ league, with several seeds. It checks:
 | Each tier's mean and std | Within about 10 of section 2's table, with no steady drift |
 | Typical career length | 13–16 seasons |
 | Players leaving the league per year | About equal to rookie signings (about 70) |
-| Cuts per year | Reasonable (cap rarely binding) |
+| Cuts per year | Between 128 (the floor) and 384 (the cap); most teams cut 1 or 2 |
+| Unsigned pool | Stable, roughly 30–120 players |
 | Walk-ons needed | Almost never |
 | Average age by tier | Tier 1 oldest, Tier 4 youngest, as today |
 | Yearly overall change | Std about 14; averages near section 3's curve |
@@ -361,7 +390,7 @@ season's stats.
 defaults through `getattr`.
 - `background`: 'HS' or 'College'
 - `traits`: `{ceiling: {Aim, Speed, Throw, Hands}, peak_shift}`, hidden
-- `status`: 'active', 'retired' or 'left'
+- `status`: 'active', 'unsigned', 'retired' or 'left'
 - `history`: a list of transactions for the player
 - `contract`: `None` for now (section 11)
 
@@ -375,6 +404,7 @@ step-by-step reveal:
 - cuts with reasons,
 - free-agent decisions,
 - every signing round,
+- the unsigned pool at the end,
 - development changes,
 - the drift report.
 
@@ -439,12 +469,5 @@ at a time, like the weekly schedule reveal. `news.py` gets offseason stories
 
 ## 13. Questions still open
 
-1. Within a tier, does signing order matter in the first round? (For example,
-   worst record first, for parity.) The current design has all teams offer at
-   the same time, with ties broken by player preference.
-2. Should unsigned free agents be able to wait a year and come back, instead of
-   leaving for good?
-3. GM names and backgrounds: generate them from `Names.xlsx` like players, or
-   write them yourself?
-4. Is the 3-cut cap right, or should it vary by GM (an aggressive rebuilder
-   vs. a stable organization)?
+None. Every *(start)* value gets tuned in the harness, and the deferred items
+in section 11 come later.
