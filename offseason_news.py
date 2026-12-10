@@ -148,10 +148,39 @@ def cuts_news(o, tier, rng):
         out.append(article('story', f"Shake-up at {t}",
                            f"GM {o.gm.get(t, '')} cut three players: "
                            f"{join([title(c) for c in cuts if c['team'] == t])}."))
+    if o.contracts_on:
+        out += contract_cut_news(o, cuts, rng)
     hist = Counter(teams.values())
+    no_cut = sum(1 for t in o.tier if t not in teams)
     out.append(article('roundup', f"{len(cuts)} cuts across the league",
-                       f"{number(hist[1]).capitalize()} teams made the minimum single cut; "
-                       f"{number(hist[2])} cut two and {number(hist[3])} cut three."))
+                       f"{number(hist[1]).capitalize()} teams made a single cut; "
+                       f"{number(hist[2])} cut two and {number(hist[3])} cut three.",
+                       f"{counted(no_cut, 'team').capitalize()} couldn't cut anyone: "
+                       "every player they wanted gone is under contract." if no_cut else None,
+                       f"{counted(len(o.log.get('resigned', [])), 'player')} whose contracts ran out "
+                       "were re-signed." if o.contracts_on else None))
+    return out
+
+
+def contract_cut_news(o, cuts, rng):
+    """Players under contract who said no to a release, or agreed to one."""
+    out = []
+    refused = o.log.get('refused_release', [])
+    if refused:
+        r = max(refused, key=lambda r: r['through'] * 1000 - r['rating'])
+        out.append(article('story', f"{title(r)} isn't going anywhere",
+                           f"{r['team']} asked {title(r)} to accept a release, but with a deal through "
+                           f"{r['through']} the answer was no.",
+                           pick(rng, 'The GM will have to make it work.', 'A contract is a contract.')))
+    mutual = [c for c in cuts if c['reason'] == 'released by mutual agreement']
+    if mutual:
+        m = max(mutual, key=lambda c: c['rating'])
+        left = (m['contract']['through'] - o.year + 1) if m.get('contract') else None
+        out.append(article('story', f"{title(m)} and {m['team']} part ways",
+                           f"A mutual release ends the deal"
+                           + (f" with {counted(left, 'season')} still to run." if left else '.'),
+                           f"{counted(len(mutual), 'player')} under contract agreed to a release this offseason."
+                           if len(mutual) > 1 else None))
     return out
 
 
@@ -199,9 +228,21 @@ def signings_news(o, tier, rng):
         out.append(article('story', f"{title(s)} stays in {tier}",
                            f"Cut by {s['from']}, signed by {s['team']}.",
                            pick(rng, "One GM's spare part is another's answer.", 'A second chance, same level.')))
+    if o.contracts_on:
+        featured = ' '.join(x['headline'] for x in out)       # one story per player
+        long_deals = [s for s in rows if (s.get('years') or 0) >= 3 and title(s) not in featured]
+        if long_deals:
+            d = max(long_deals, key=lambda s: (s['years'], s['rating']))
+            out.append(article('story', f"{d['team']} commit {number(d['years'])} years to {title(d)}",
+                               f"The {pick(rng, 'longest', 'biggest')} commitment of the {tier} market: "
+                               f"{title(d)} is signed through {o.year + d['years'] - 1}."))
     kinds = Counter(KIND_LABELS[s['kind']] for s in rows)
+    years = Counter(s['years'] for s in rows if s.get('years'))
     out.append(article('roundup', f"{len(rows)} signings in {tier}",
-                       *[f"{k}: {n}" for k, n in kinds.most_common()]))
+                       *[f"{k}: {n}" for k, n in kinds.most_common()],
+                       ('Contract lengths: ' + ', '.join(f"{n} of {k} year{'s' if k > 1 else ''}"
+                                                          for k, n in sorted(years.items())))
+                       if years else None))
     return out
 
 

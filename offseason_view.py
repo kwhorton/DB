@@ -109,6 +109,12 @@ class Offseason:
         self.signing_of = {s['pid']: s for s in self.log['signings']}
         self.walk_on = {w['pid']: w for w in self.log['walk_ons']}
         self.report = {r['pid']: r for r in self.log['scouting']}
+        # Contracts (from the 2035 offseason on; earlier logs have none)
+        self.contracts_on = self.log.get('contracts_on', False)
+        self.contract = self.log.get('contracts', {})
+        for key in ('resigned', 'refused_release'):
+            for r in self.log.get(key, []):
+                self.names[r['pid']] = r['name']
         self._news = {}
 
     @staticmethod
@@ -179,7 +185,8 @@ class Offseason:
 
     def retirements(self, tier):
         rows = [self.player(r['pid'], team=r['team'], tier=self.tier[r['team']], rating=r['rating'],
-                            reason=retire_reasons(r['reasons']), seasons=r['season'])
+                            reason=retire_reasons(r['reasons']), seasons=r['season'],
+                            years_left=(r['contract']['through'] - self.year + 1) if r.get('contract') else None)
                 for r in self.log['retirements']]
         rows.sort(key=lambda r: (TIERS.index(r['tier']), -r['rating']))
         gave_up = [self.player(r['pid'], unsigned_years=r['unsigned_years'] - 0)
@@ -219,17 +226,37 @@ class Offseason:
             return f"{self.walk_on[pid]['team']} (walk-on)"
         return 'Unsigned'
 
+    def deal(self, pid):
+        """'2 yrs, through 2036' for a player's current contract, or None."""
+        c = self.contract.get(pid)
+        return f"{c['years']} yr{'s' if c['years'] > 1 else ''}, through {c['through']}" if c else None
+
     def cuts(self, tier):
         teams = defaultdict(list)
         for c in self.log['cuts']:
             teams[c['team']].append(self.player(c['pid'], rating=c['rating'], reason=gm_reason(c['reason']),
                                                 with_team=c['seasons_with_team']))
-        rows = [{'team': t, 'gm': self.gm.get(t), 'division': self.division[t], 'cuts': teams[t]}
+        refused, resigned = defaultdict(list), defaultdict(list)
+        for r in self.log.get('refused_release', []):
+            refused[r['team']].append(self.player(r['pid'], rating=r['rating'], through=r['through']))
+        for r in self.log.get('resigned', []):
+            resigned[r['team']].append(self.player(r['pid'], rating=r['rating'], years=r['years'],
+                                                   through=r['through']))
+        locked = Counter(team for team, pids in self.log['rosters'].items() for pid in pids
+                         if (c := self.contract.get(pid)) and c['signed'] < self.year)
+        rows = [{'team': t, 'gm': self.gm.get(t), 'division': self.division[t], 'cuts': teams[t],
+                 'refused': refused[t], 'resigned': sorted(resigned[t], key=lambda r: -r['rating']),
+                 'locked': locked[t]}
                 for t in self.tier if self.tier[t] == tier]
         rows.sort(key=lambda r: (DIVISIONS.index(r['division']), -len(r['cuts']), r['team']))
         hist = Counter(len(v) for v in teams.values())
         return {'tier': tier, 'teams': rows, 'total': len(self.log['cuts']),
-                'hist': [(n, hist[n]) for n in (1, 2, 3)]}
+                'hist': [(n, hist[n]) for n in (1, 2, 3)],
+                'contracts_on': self.contracts_on,
+                'no_cut': sum(1 for t in self.tier if not teams[t]),
+                'mutual': sum(c['reason'] == 'released by mutual agreement' for c in self.log['cuts']),
+                'refused_total': len(self.log.get('refused_release', [])),
+                'resigned_total': len(self.log.get('resigned', []))}
 
     def decisions(self, tier):
         left = {c['pid'] for c in self.log['cut_decisions']}
@@ -247,7 +274,8 @@ class Offseason:
         for s in sorted(rows, key=lambda s: (s['round'], s['team'])):
             rounds[order[s['round']]].append(self.player(
                 s['pid'], team=s['team'], kind=KIND_LABELS[s['kind']], kind_key=s['kind'],
-                origin=self.origin(s), rating=s['rating'],
+                origin=self.origin(s), rating=s['rating'], years=s.get('years'),
+                broke_contract=bool(s.get('old_contract')),
                 report=self.report.get(s['pid'], {}).get('consensus')))
         # Teams losing players to call-ups from this tier's teams, by tier below
         raided = [s for s in self.log['signings'] if s['kind'] == 'call-up' and self.tier[s['team']] == tier]
@@ -302,8 +330,10 @@ class Offseason:
             for pid in pids:
                 s = self.signing_of.get(pid)
                 how = (KIND_LABELS[s['kind']] if s else 'Walk-on' if pid in self.walk_on else None)
+                c = self.contract.get(pid)
                 players.append(self.player(pid, rating=self.rating.get(pid), new=how,
-                                           season_next=self.seasons_played(pid) + 1))
+                                           season_next=self.seasons_played(pid) + 1,
+                                           through=c['through'] if c else None))
             teams.append({'team': name, 'gm': self.gm.get(name), 'division': self.division[name],
                           'score': round(self.score[name], 1), 'old_score': round(self.old_score[name], 1),
                           'old_tier': self.old_tier[name], 'players': players,

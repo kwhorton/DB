@@ -11,7 +11,8 @@ offseason. Players still available at the end stay unsigned.
 Call-ups: a team may also offer a spot to a player on a team in a lower tier.
 The player always accepts (players prefer higher tiers), and their old team
 gets an opening, so talent moves up the tiers and openings cascade down to the
-rookies and the unsigned pool. (Contracts, later, would block call-ups.)
+rookies and the unsigned pool. A contract doesn't block a call-up: a move up is
+one the player agrees to (contracts.py).
 """
 from dataclasses import dataclass
 

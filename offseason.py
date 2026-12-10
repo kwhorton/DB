@@ -45,6 +45,7 @@ import numpy as np
 
 from development import (ATTRS, TIERS, DevParams, drift_report,
                          existing_player_traits, offseason_change, overall)
+from contracts import ContractParams, negotiate, new_contract, under_contract
 from gm import GM, GMParams, build_features, choose_cuts, make_gm, value_matrix
 from market import leaves_after_cut, signing_rounds
 from retirement import decide
@@ -54,6 +55,9 @@ from scouting import ScoutParams, consensus, current_grade, draw_hype, report_te
 TEAM_SIZE = 8
 TIER_IDX = {t: i for i, t in enumerate(TIERS)}
 DIVISIONS = ('East', 'Midwest', 'South', 'West')
+# The first offseason with multi-year contracts. The 2034 offseason ran before
+# they existed, so everyone on a 2034 roster is on a one-year deal
+CONTRACTS_FROM = 2035
 STAY_PENALTY = 1.0     # degrees (about 110 km): a small preference for staying put (assign_divisions)
 
 
@@ -65,7 +69,7 @@ def season_of(p, year):
 
 def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
                   dev=DevParams(), gm_params=GMParams(), call_ups=True,
-                  name_gen=None, names=None):
+                  name_gen=None, names=None, contracts=None):
     """One offseason, before season `year`. Changes `teams` in place.
 
     teams: [team dict] in a fixed order (the rows of the GMs' value matrix):
@@ -74,8 +78,10 @@ def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
     moves: {team name: tier next season} (promotion and relegation)
     lines_by_year: {season: {pid: stat line}}
     taken: player IDs in use (rookies' IDs are added)
+    contracts: ContractParams to use contracts (contracts.py), or None for
+        one-year deals (everyone out of contract every offseason)
     A player dict: pid, entry, attrs, traits, hype, background,
-        unsigned_years, team_since, and name (None in the harness).
+        unsigned_years, team_since, contract, and name (None in the harness).
 
     Returns a log dict. Its lists hold the player dicts themselves; '_V',
     '_everyone' and '_changes' are for the harness's measurements.
@@ -101,7 +107,9 @@ def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
                 lines_by_year.get(year - 2, {}).get(p['pid']), relegated=t['name'] in relegated)
             if retires:
                 log['retired'].append({'player': p, 'team': t['name'], 'season': season_of(p, year - 1),
-                                       'chance': chance, 'reasons': reasons})
+                                       'chance': chance, 'reasons': reasons,
+                                       'contract': p.get('contract') if under_contract(p, year) else None})
+                p['contract'] = None
             else:
                 keep.append(p)
         t['roster'] = keep
@@ -133,7 +141,8 @@ def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
     if no_stats:
         c, u = scout_grades([everyone[i] for i in no_stats], skills, rng, year, dev=dev)
         rc[:, no_stats], ru[:, no_stats] = c, u
-    V = value_matrix(gms, feats, rc, ru, gm_params, dev=dev, rng=rng)['value']
+    vm = value_matrix(gms, feats, rc, ru, gm_params, dev=dev, rng=rng)
+    V = vm['value']
     log['scouted'] = [(everyone[i], rc[:, i], ru[:, i]) for i in no_stats]
 
     # 4. Cuts. Each GM knows who is available: rookies, the unsigned pool
@@ -141,20 +150,28 @@ def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
     known = [index[p['pid']] for p in pool + rookies]
     lower = {ti: [index[p['pid']] for t in teams if TIER_IDX[t['tier']] > ti for p in t['roster']]
              if call_ups else [] for ti in range(len(TIERS))}
-    cut_by, cut_players, log['cuts'] = {}, [], []
+    cut_by, cut_players, log['cuts'], log['refused'] = {}, [], [], []
     for ti, t in enumerate(teams):
         ri = [index[p['pid']] for p in t['roster']]
         tenure = [year - p['team_since'] for p in t['roster']]
+        locked = [under_contract(p, year) for p in t['roster']] if contracts else None
+        refused = []
         cuts = choose_cuts(t['gm'], TIER_IDX[t['tier']], V[ti, ri], tenure,
                            V[ti, known + lower[TIER_IDX[t['tier']]]],
-                           TEAM_SIZE - len(t['roster']), gm_params)
+                           TEAM_SIZE - len(t['roster']), gm_params, locked=locked, rng=rng,
+                           release_p=contracts.mutual_release_p if contracts else 0.0, refused=refused)
+        for i in refused:
+            log['refused'].append({'player': t['roster'][i], 'team': t['name'],
+                                   'through': t['roster'][i]['contract']['through']})
         gone = {i for i, _ in cuts}
         for i, reason in sorted(cuts):        # roster order
             p = t['roster'][i]
             cut_by[index[p['pid']]] = {ti}
             cut_players.append(p)
             log['cuts'].append({'player': p, 'team': t['name'], 'reason': reason,
-                                'value': float(V[ti, index[p['pid']]]), 'tenure': year - p['team_since']})
+                                'value': float(V[ti, index[p['pid']]]), 'tenure': year - p['team_since'],
+                                'contract': p.get('contract') if locked and locked[i] else None})
+            p['contract'] = None
         t['roster'] = [p for i, p in enumerate(t['roster']) if i not in gone]
 
     # 5. Cut players: leave the league, or look for a team
@@ -186,7 +203,10 @@ def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
                 'cut this year' if pi in cut_by else 'unsigned pool')
         log['signings'].append({'player': p, 'team': teams[ti]['name'], 'round': rnd, 'kind': kind,
                                 'from': teams[from_ti]['name'] if from_ti is not None else
-                                cut_team.get(p['pid']), 'value': float(V[ti, pi])})
+                                cut_team.get(p['pid']), 'value': float(V[ti, pi]),
+                                'was_under_contract': kind == 'call-up' and under_contract(p, year),
+                                'old_contract': p.get('contract') if kind == 'call-up' and under_contract(p, year)
+                                else None})
         p['team_since'] = year
         p['unsigned_years'] = 0
         teams[ti]['roster'].append(p)
@@ -206,7 +226,32 @@ def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
         p['unsigned_years'] += 1
         p['tier'] = None
         p['team'] = None
+        p['contract'] = None
     log['unsigned'] = pool
+
+    # Contracts: every signing gets one, as does every player the GM kept
+    # whose contract had run out (re-signed); walk-ons get one season
+    log['resigned'] = []
+    if contracts:
+        team_pos = {t['name']: ti for ti, t in enumerate(teams)}
+
+        def sign(p, ti):
+            pi = index[p['pid']]
+            years, gm_w, pl_w = negotiate(teams[ti]['gm'].traits['horizon'], vm['next'][ti, pi],
+                                          vm['proj3'][ti, pi], season_of(p, year), rng, contracts)
+            p['contract'] = new_contract(teams[ti]['name'], year, years)
+            return {'gm_wanted': gm_w, 'player_wanted': pl_w}
+
+        for s in log['signings']:
+            s.update(sign(s['player'], team_pos[s['team']]))
+        for ti, t in enumerate(teams):
+            for p in t['roster']:
+                if p['team_since'] < year and not under_contract(p, year):
+                    terms = sign(p, ti)
+                    log['resigned'].append({'player': p, 'team': t['name'], **terms})
+        for w in log['walk_ons']:
+            w['player']['contract'] = new_contract(w['team'], year, 1)
+    log['contracts_on'] = bool(contracts)
 
     # 7. Development (players past their first season)
     log['development'], changes = [], []
@@ -352,6 +397,7 @@ def load_league(year, folder, rng, dev):
         p['unsigned_years'] = 0
         p['background'] = p['traits']['background']
         p['name'] = e.name if e else None
+        p['contract'] = getattr(e, 'contract', None) if e else None
 
     pool = []
     for e in db:
@@ -359,7 +405,7 @@ def load_league(year, folder, rng, dev):
             pool.append({'pid': e.player_id, 'name': e.name, 'entry': 2000 + int(e.player_id[-2:]),
                          'attrs': dict(e.ratings), 'traits': e.traits, 'hype': e.hype,
                          'background': e.background, 'unsigned_years': e.unsigned_years,
-                         'team_since': None, 'tier': None, 'team': None})
+                         'team_since': None, 'tier': None, 'team': None, 'contract': None})
 
     df = pd.read_csv(f'allteams{year - 1}.csv')
     teams = [{'name': r.Team, 'tier': r.Level, 'last_tier': r.Level, 'division': r.Division,
@@ -443,7 +489,7 @@ def build_log(log, teams, division, year, skills, report_rng, scout_params=Scout
                   'signings', 'development', 'rosters'],
         'moves': [{'team': n, 'from': a, 'to': b, 'division': division[n]} for n, a, b in log['moves']],
         'retirements': [{**who(r['player']), 'season': r['season'], 'team': r['team'],
-                         'chance': _num(r['chance'], 3), 'reasons': r['reasons'],
+                         'chance': _num(r['chance'], 3), 'reasons': r['reasons'], 'contract': r.get('contract'),
                          'rating': _num(overall(r['player']['attrs']), 1)} for r in log['retired']],
         'gave_up': [{**who(r['player']), 'season': r['season'], 'chance': _num(r['chance'], 3),
                      'unsigned_years': r['player']['unsigned_years']} for r in log['gave_up']],
@@ -452,13 +498,23 @@ def build_log(log, teams, division, year, skills, report_rng, scout_params=Scout
                           'ceiling': _num(overall(p['traits']['ceiling']), 1)} for p in log['rookies']],
         'scouting': reports,
         'cuts': [{**who(c['player']), 'team': c['team'], 'reason': c['reason'], 'gm_value': _num(c['value'], 1),
-                  'seasons_with_team': c['tenure'], 'rating': _num(overall(c['player']['attrs']), 1)}
+                  'seasons_with_team': c['tenure'], 'rating': _num(overall(c['player']['attrs']), 1),
+                  'contract': c.get('contract')}
                  for c in log['cuts']],
+        'contracts_on': log.get('contracts_on', False),
+        'refused_release': [{**who(r['player']), 'team': r['team'], 'through': r['through'],
+                             'rating': _num(overall(r['player']['attrs']), 1)} for r in log.get('refused', [])],
+        'resigned': [{**who(r['player']), 'team': r['team'], **r['player']['contract'],
+                      'gm_wanted': r['gm_wanted'], 'player_wanted': r['player_wanted'],
+                      'rating': _num(overall(r['player']['attrs']), 1)} for r in log.get('resigned', [])],
+        'contracts': {p['pid']: p['contract'] for t in teams for p in t['roster'] if p.get('contract')},
         'cut_decisions': [{**who(c['player']), 'team': c['team'], 'left_league': True}
                           for c in log['cut_left']],
         'signings': [{**who(s['player']), 'team': s['team'], 'round': s['round'], 'kind': s['kind'],
                       'from': s['from'], 'gm_value': _num(s['value'], 1),
-                      'rating': _num(overall(s['player']['attrs']), 1)} for s in log['signings']],
+                      'rating': _num(overall(s['player']['attrs']), 1),
+                      'years': (s['player'].get('contract') or {}).get('years'),
+                      'old_contract': s.get('old_contract')} for s in log['signings']],
         'signing_rounds': log['rounds'],
         'walk_ons': [{**who(w['player']), 'team': w['team']} for w in log['walk_ons']],
         'unsigned': [{**who(p), 'unsigned_years': p['unsigned_years'],
@@ -498,7 +554,7 @@ def update_player_db(db, log, teams, year):
         e.hype = p['hype']
         e.unsigned_years = p['unsigned_years']
         e.team_since = p.get('team_since')
-        e.contract = getattr(e, 'contract', None)
+        e.contract = p.get('contract')
         return e
 
     def event(p, **kw):
@@ -520,7 +576,14 @@ def update_player_db(db, log, teams, year):
     for w in log['walk_ons']:
         event(w['player'], event='entered', background=w['player']['background'])
     for s in log['signings']:
-        event(s['player'], event='signed', team=s['team'], kind=s['kind'], **{'from': s['from']})
+        c = s['player'].get('contract')
+        event(s['player'], event='signed', team=s['team'], kind=s['kind'], **{'from': s['from']},
+              **({'years': c['years'], 'through': c['through']} if c else {}))
+    for r in log.get('resigned', []):
+        c = r['player']['contract']
+        event(r['player'], event='re-signed', team=r['team'], years=c['years'], through=c['through'])
+    for r in log.get('refused', []):
+        event(r['player'], event='refused a release', team=r['team'], through=r['through'])
     for t in teams:
         for p in t['roster']:
             store(p, 'active')
@@ -592,6 +655,13 @@ def summary(log, teams, division, old_division):
     print(f'  Signings: {len(log["signings"])} in {log["rounds"]} rounds: '
           + ', '.join(f'{k} {v}' for k, v in kinds.most_common()))
     print(f'  Walk-ons: {len(log["walk_ons"])}; unsigned: {len(log["unsigned"])}')
+    if log.get('contracts_on'):
+        lengths = Counter(p['contract']['years'] for t in teams for p in t['roster']
+                          if p['contract']['signed'] == log['year'])
+        print(f'  Contracts: {len(log["resigned"])} re-signed; release requests turned down: '
+              f'{len(log["refused"])}; mutual releases: '
+              f'{sum(c["reason"] == "released by mutual agreement" for c in log["cuts"])}; '
+              f'new deals of 1/2/3/4 years: ' + ' / '.join(str(lengths[k]) for k in (1, 2, 3, 4)))
     by_tier = defaultdict(list)
     for t in teams:
         by_tier[t['tier']] += [overall(p['attrs']) for p in t['roster']]
@@ -608,6 +678,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--year', type=int, default=2034, help='the season the offseason leads into')
     ap.add_argument('--write', action='store_true', help='write the files (default: dry run)')
+    ap.add_argument('--contracts', choices=['auto', 'on', 'off'], default='auto',
+                    help=f'multi-year contracts: auto (from {CONTRACTS_FROM} on), on or off')
     args = ap.parse_args()
     year = args.year
 
@@ -627,8 +699,9 @@ def main():
     taken = {e.player_id for e in db}
     old_division = {t['name']: t['division'] for t in teams}
 
+    use = args.contracts == 'on' or (args.contracts == 'auto' and year >= CONTRACTS_FROM)
     log = run_offseason(teams, pool, moves, lines_by_year, year, rng, taken, dev, gm_params,
-                        name_gen=name_gen, names=names)
+                        name_gen=name_gen, names=names, contracts=ContractParams() if use else None)
     division = assign_divisions(teams, old_division)
     summary(log, teams, division, old_division)
     if args.write:

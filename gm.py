@@ -64,6 +64,7 @@ class GMParams:
     cut_threshold: float = 8.0       # extra cuts: a realistic signing must beat the player by this
     max_cuts: int = 3
     min_cuts: int = 1
+    floor_search: int = 4            # the required cut comes from the weakest this many
     # Where in its own ranking of available players a GM expects its n-th
     # signing to come from: base + per_tier x tier index + step x n
     realistic_base: int = 8
@@ -199,21 +200,43 @@ def realistic_value(gm, tier_idx, n, available_values, params=GMParams()):
 
 
 def choose_cuts(gm, tier_idx, roster_values, tenure, available_values, openings,
-                params=GMParams()):
+                params=GMParams(), locked=None, rng=None, release_p=0.0, refused=None):
     """Indices into the roster to cut, with a reason for each.
     roster_values: this GM's values for its players; tenure: seasons with the
     team; available_values: this GM's values for the players it knows are
     available (rookies and the unsigned pool); openings: retirements so far.
     Always cuts the lowest (after loyalty), then up to max_cuts in all while
-    a realistic signing beats the next-weakest by cut_threshold."""
+    a realistic signing beats the next-weakest by cut_threshold.
+
+    Contracts (contracts.py): locked[i] is True for a player under contract.
+    The GM asks them for a release instead; they agree with chance release_p
+    (drawn from rng), and if they say no the GM moves on to the next player
+    (appending the refusal to `refused`). The one required cut goes to the
+    weakest player the GM can release among the weaker half of the roster
+    (floor_search); if there is none, there is no required cut."""
     adj = np.array([v + loyalty_bonus(gm, t, params) for v, t in zip(roster_values, tenure)])
     order = list(np.argsort(adj))
-    cuts = [(order[0], 'lowest value on the roster')]
-    for i in order[1:params.max_cuts]:
-        n = openings + len(cuts)
-        target = realistic_value(gm, tier_idx, n, available_values, params)
-        margin = target - adj[i]
-        if margin <= params.cut_threshold:
+    locked = [False] * len(order) if locked is None else list(locked)
+    floor_pool = set(order[:params.floor_search])
+    cuts = []
+    for i in order:
+        if len(cuts) >= params.max_cuts:
             break
-        cuts.append((i, f'expects a better signing (by {margin:.0f})'))
+        if cuts:
+            margin = realistic_value(gm, tier_idx, openings + len(cuts), available_values, params) - adj[i]
+            if margin <= params.cut_threshold:
+                break
+            reason = f'expects a better signing (by {margin:.0f})'
+        elif i in floor_pool:
+            reason = ('lowest value on the roster' if i == order[0]
+                      else 'lowest value among players the GM could release')
+        else:
+            break
+        if locked[i]:
+            if rng is not None and rng.random() < release_p:
+                cuts.append((i, 'released by mutual agreement'))
+            elif refused is not None:
+                refused.append(i)
+            continue
+        cuts.append((i, reason))
     return cuts

@@ -500,7 +500,7 @@ other teams' cast-offs and rookies, while the best Tier 2 players stayed put.
 Within 3 simulated seasons Tier 4 averaged 191 and Tier 1 316, with spreads of
 56–90 (`offseason_harness.py run --no-call-ups`). With call-ups, the tiers
 stay sorted: about 1% of Tier 2 players are better than the Tier 1 median.
-Contracts (section 11) would later block call-ups of players under contract.
+A contract (section 11.1) does not block a call-up: a move up is one the player agrees to.
 
 ---
 
@@ -753,17 +753,90 @@ same on every visit.
 
 ---
 
-## 11. Later (designed for, not built now)
+## 11. Contracts, and what's still to come
 
-**Contracts.**
-- When a GM signs a player, it's for a number of years.
-- During the contract the GM can't cut or move the player unless the player
-  agrees.
-- Players may prefer different contract lengths. Young players might take
-  short deals and bet on themselves; veterans might want security.
-- The `contract` field in `PlayerDB` and the transaction log are there so this
-  can be added without changing the data structure. Until then everyone is
-  effectively on a one-year deal.
+### 11.1 Contracts (built: `contracts.py`)
+
+**Starting point.** Contracts start with the 2035 offseason
+(`offseason.CONTRACTS_FROM`). The 2034 offseason ran before they existed, so
+everyone on a 2034 roster is on a one-year deal (`contract` None). In 2035,
+every player is out of contract: GMs cut or re-sign all of them, and from
+then on deals run 1–4 years. `offseason.py --contracts on|off` overrides
+this for testing.
+
+A contract is `{team, signed, through, years}`, saved on the player in
+`player_db.pkl`.
+
+**While it runs:**
+- **No cuts.** The GM can ask the player to accept a release. The player
+  agrees 25% of the time (`mutual_release_p`); if not, the GM moves on to the
+  next player. The release request comes from the same rules as a cut: the
+  weakest player, then anyone a realistic signing beats by the cut threshold.
+- **The one-cut floor** applies to players the GM can release, among the
+  weaker half of the roster (`GMParams.floor_search` = 4). If all of them are
+  under contract and refuse, the team makes no cut this year. The cap of 3
+  still holds.
+- **Call-ups still happen.** "Can't move a player unless the player agrees":
+  a step up is always a move the player agrees to, so a higher-tier team can
+  call a player up out of a contract. Their old team gets the opening, and the
+  player signs a new deal with the new team. Without this the tiers would
+  stop exchanging talent (section 8).
+- **Retiring ends a contract.** There's no early exit after relegation.
+
+**When it ends:** the player is out of contract. The GM either cuts them, by
+the usual rules, or keeps them; a kept player re-signs to a new deal.
+
+**Length: a compromise, the average of the two wishes rounded to the nearest
+year.**
+- The GM wants 1 + 1.5 × horizon, plus how much more than a typical player
+  (+15 over two seasons) it expects this one to improve, per 20 points
+  (capped at ±1.5). Long-horizon GMs lock up players they think are rising;
+  they offer short deals to players they think are declining.
+- The player wants about 1.3 years in seasons 1–3 (betting on themselves),
+  2.3 in seasons 4–9, and 3.0 after that (security), each ±1.0.
+
+So young players meet GMs who want them long, and veterans meet GMs who want
+them short. The two pulls cancel out, and the average length barely changes
+with age.
+
+A contract isn't a factor when a player chooses between offers: tier, then
+notoriety, decide as before.
+
+**Harness** (`offseason_harness.py run`, contracts on by default;
+`--no-contracts`; `--contract NAME=VALUE`). Measured over 15–20 seasons,
+against the same runs without contracts:
+
+| | Without contracts | With contracts |
+|---|---|---|
+| Tier means after 20 seasons | 365 / 268 / 176 / 123 | about the same |
+| Cuts a year | 161 | about 141 |
+| Signings a year | 397 | about 373 |
+| Opening-day players still under an earlier deal | — | 40% |
+| Re-signings a year | — | about 243 |
+| Release requests a year (agreed) | — | 153 (38) |
+| Teams with no cut | 0 | about 7 |
+| New deals of 1 / 2 / 3 / 4 years | — | 16% / 60% / 24% / 1% |
+
+Walk-ons are still never needed, and GM skill still pays off. With no player
+under contract, the harness gives exactly the earlier results.
+
+**Offseason log and app:**
+- The log adds `contracts_on`, `resigned` (with what each side wanted),
+  `refused_release`, each signing's `years` and any contract a call-up left,
+  each cut's contract (for a mutual release), and `contracts` (every rostered
+  player's deal).
+- In the app:
+  - Cuts: each team's card shows its re-signings, refused releases and how
+    many players are under contract.
+  - Signings: the length of each deal.
+  - Opening day: "through 20xx" for every player.
+  - Retirements: a deal a player walks away from.
+- News adds stories on a refused release, a mutual release and the longest
+  commitment in each tier's market.
+- Logs written before contracts show as before.
+
+### 11.2 Later (designed for, not built now)
+
 
 **Firing GMs.**
 - The GM record (each season's results, and later how their signings turned
@@ -787,7 +860,8 @@ same on every visit.
    year a parameter in `main.py` and the other scripts. *(Done: section 10.)*
 5. **App Offseason tab** with the step-by-step reveal and news stories.
    *(Done: section 10.4.)*
-6. **Later**: contracts, firing GMs, GM report cards, trades.
+6. **Contracts** *(Done: section 11.1.)*
+7. **Later**: firing GMs, GM report cards, trades.
 
 ---
 

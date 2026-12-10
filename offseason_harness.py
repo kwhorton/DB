@@ -121,6 +121,7 @@ def check(params, seeds):
 
 TEAM_SIZE = 8
 CALL_UPS = True       # teams may sign players from lower-tier teams (market.signing_rounds)
+CONTRACTS = True      # multi-year contracts (contracts.py); False: one-year deals
 TEAM_NOISE = 0.67     # standings noise, as a share of the tier's spread in team strength
                       # (2033: team rating vs. points correlated 0.83 within a tier)
 
@@ -176,11 +177,13 @@ def emulate_standings(teams, rng):
     return moves
 
 
-def run(params, years, seeds, verbose, gm_params=None, first_seed=0):
+def run(params, years, seeds, verbose, gm_params=None, first_seed=0, contract_params=None):
     from gm import GMParams, make_gm
     from offseason import run_offseason
 
     gm_params = gm_params or GMParams()
+    from contracts import ContractParams
+    contract_params = contract_params or ContractParams()
     history = load_history_lines()
     tier_idx = {t: i for i, t in enumerate(TIERS)}
     summaries = []
@@ -215,7 +218,8 @@ def run(params, years, seeds, verbose, gm_params=None, first_seed=0):
 
         for year in range(START_YEAR + 1, START_YEAR + 1 + years):
             log = run_offseason(team_list, pool, moves, lines_by_year, year, rng, taken,
-                                params, gm_params, call_ups=CALL_UPS)
+                                params, gm_params, call_ups=CALL_UPS,
+                                contracts=contract_params if CONTRACTS else None)
             pool = log['pool']
             for kind in ('retired', 'gave_up', 'cut_left'):
                 for r in log[kind]:
@@ -242,6 +246,22 @@ def run(params, years, seeds, verbose, gm_params=None, first_seed=0):
             cuts_per_team = [cuts_by_team[t['name']] for t in team_list]
             unsigned_rookies = [p for p in pool if p['entry'] == year]
             signed_rookies = [s['player'] for s in log['signings'] if s['kind'] == 'rookie']
+            # Contracts: how many players were locked in, and what was agreed
+            on_roster = [p for t in team_list for p in t['roster']]
+            lengths = [(season_of(p, year), p['contract']['years']) for p in on_roster
+                       if p.get('contract') and p['contract']['signed'] == year]
+            contract_row = {
+                'locked_share': np.mean([p.get('contract') is not None and p['contract']['signed'] < year
+                                         for p in on_roster]),
+                'mutual': sum(c['reason'] == 'released by mutual agreement' for c in log['cuts']),
+                'refused': len(log['refused']),
+                'no_cut_teams': sum(n == 0 for n in cuts_per_team),
+                'resigned': len(log['resigned']),
+                'lengths': lengths,
+                'retired_under': sum(r.get('contract') is not None for r in log['retired']),
+                'callup_under': sum(1 for s in log['signings'] if s['kind'] == 'call-up'
+                                    and s.get('was_under_contract')),
+            }
 
             # The season
             rostered = [p for t in team_list for p in t['roster']]
@@ -290,7 +310,7 @@ def run(params, years, seeds, verbose, gm_params=None, first_seed=0):
                 'unsigned_ceiling': np.mean([overall(p['traits']['ceiling']) for p in unsigned_rookies])
                 if unsigned_rookies else np.nan,
                 'overlap': np.mean(np.array(by_tier['Tier 2']) > t1_median),
-                'accuracy': accuracy, 'change_sd': np.std(changes)})
+                'accuracy': accuracy, 'change_sd': np.std(changes), **contract_row})
 
         for t in team_list:
             for p in t['roster']:
@@ -379,6 +399,23 @@ def print_summary(summaries, years):
         print(f'  Peak overall of rookies who entered (classes with 10+ seasons): '
               f'median {q[0]:.0f}, 75% {q[1]:.0f}, 90% {q[2]:.0f}, 98% {q[3]:.0f}')
 
+    if CONTRACTS:
+        print(f'\n  Contracts: {np.mean([r["locked_share"] for r in rows]):.0%} of opening-day players were '
+              f'still under an earlier contract; re-signings {np.mean([r["resigned"] for r in rows]):.0f} a year')
+        print(f'    release requests a year: {np.mean([r["mutual"] + r["refused"] for r in rows]):.1f} '
+              f'(agreed {np.mean([r["mutual"] for r in rows]):.1f}); teams with no cut: '
+              f'{np.mean([r["no_cut_teams"] for r in rows]):.1f}; retired under contract: '
+              f'{np.mean([r["retired_under"] for r in rows]):.1f}; call-ups out of a contract: '
+              f'{np.mean([r["callup_under"] for r in rows]):.0f}')
+        by_season = defaultdict(list)
+        for r in rows:
+            for season, years in r['lengths']:
+                by_season[min(season, 13)].append(years)
+        print('    contract length by career season: ' + ', '.join(
+            f'{k}{"+" if k == 13 else ""}: {np.mean(v):.1f}' for k, v in sorted(by_season.items())))
+        allv = [y for v in by_season.values() for y in v]
+        print('    lengths 1/2/3/4 years: ' + ' / '.join(f'{np.mean(np.array(allv) == k):.0%}' for k in (1, 2, 3, 4)))
+
     from gm import public_aging
     seen = defaultdict(list)
     for s in summaries:
@@ -415,13 +452,24 @@ def main():
     ap.add_argument('--gm', action='append', default=[], metavar='NAME=VALUE',
                     help='override a GMParams value, e.g. --gm k_games=150')
     ap.add_argument('--no-call-ups', action='store_true', help='players move only when cut')
+    ap.add_argument('--no-contracts', action='store_true', help='one-year deals (as before contracts)')
+    ap.add_argument('--contract', action='append', default=[], metavar='NAME=VALUE',
+                    help='override a ContractParams value, e.g. --contract mutual_release_p=0.5')
     ap.add_argument('--first-seed', type=int, default=0,
                     help='seeds run from this one (offseason.py uses the year: --first-seed 2034 '
                          '--seeds 1 starts with the real 2034 offseason)')
     ap.add_argument('--verbose', action='store_true', help='print every seed, not just the first')
     args = ap.parse_args()
-    global CALL_UPS
+    global CALL_UPS, CONTRACTS
     CALL_UPS = not args.no_call_ups
+    CONTRACTS = not args.no_contracts
+    from contracts import ContractParams
+    contract_params = ContractParams()
+    for item in args.contract:
+        name, value = item.split('=', 1)
+        if not hasattr(contract_params, name):
+            ap.error(f'no ContractParams value named {name}')
+        setattr(contract_params, name, ast.literal_eval(value))
     params = DevParams()
     for item in args.set:
         name, value = item.split('=', 1)
@@ -438,7 +486,7 @@ def main():
     if args.mode == 'check':
         check(params, args.seeds)
     else:
-        run(params, args.years, args.seeds, args.verbose, gm_params, args.first_seed)
+        run(params, args.years, args.seeds, args.verbose, gm_params, args.first_seed, contract_params)
 
 
 if __name__ == '__main__':
