@@ -245,7 +245,7 @@ only, with no automatic correction.
 | 5. Cut players decide | Look for a team or leave the league (section 5.2) | Yes |
 | 6. Signing rounds | Teams fill openings round by round from cut players, rookies and players left unsigned in earlier years (section 8) | Yes, round by round |
 | 7. Training camp (development) | Section 3 runs for every player, signed or not | Rating changes only; traits stay hidden |
-| 8. Write the new season | `roster2034.csv`, `allteams2034.csv`, `player_db.pkl`, the offseason file | Final rosters |
+| 8. Write the new season | Divisions rebalanced to 8 teams each (section 10.2); `roster2034.csv`, `allteams2034.csv`, `player_db.pkl`, `gms.json`, `offseason/offseason_2034.json` | Final rosters |
 
 The rookie class (step 3) comes before cuts, because GMs need to know who is
 available before cutting anyone. They don't know who other teams will cut.
@@ -584,50 +584,126 @@ ceilings than in step 2 and the middle of the league sank about 40.
 
 ## 10. Data and files
 
-**`player_db.pkl` (`PlayerDB`)** gains new fields. Older entries are read with
-defaults through `getattr`.
-- `background`: 'HS' or 'College'
-- `traits`: `{ceiling: {Aim, Speed, Throw, Hands}, peak_shift}`, hidden
+**`player_db.pkl` (`PlayerDB`)** gains new fields once a player has been
+through an offseason. Players who left before 2034 get only `status`
+('left'), an empty `history` and `contract`. Existing `seasons` and `stats`
+are untouched.
 - `status`: 'active', 'unsigned', 'retired' or 'left'
-- `history`: a list of transactions for the player
+- `ratings`: Aim, Speed, Throw, Hands at the start of the season (for unsigned
+  players, the only place their ratings live)
+- `traits`: `{background, peak_shift, ceiling: {Aim, Speed, Throw, Hands}}`, hidden
+- `background`: 'HS' or 'College'
+- `hype`: the shared scouting error (section 7), kept for re-scouting
+- `unsigned_years`, `team_since`
+- `history`: one entry per event, e.g. `{year, event: 'cut', team, reason}`,
+  `'signed'` (with kind and from), `'entered'`, `'retired'`, `'left the league'`,
+  `'unsigned'`
 - `contract`: `None` for now (section 11)
 
-**`gms.json`**: one entry per team (name, traits, year hired, record).
+Rookies are added with `yeargroup` = the year and names from `Names.xlsx`.
+All entries are now pickled as `player.PlayerDB`.
 
-**`offseason_2034.pkl`**: the full record of each step, used by the app for the
-step-by-step reveal:
-- promotion and relegation,
-- retirements,
-- the rookie class with every team's report,
-- cuts with reasons,
-- free-agent decisions,
-- every signing round,
-- the unsigned pool at the end,
-- development changes,
-- the drift report.
+**`gms.json`**: one entry per team: name (from `Names.xlsx`), year hired,
+traits, tier beliefs (`tier_offsets`), `k`, `aging_scale`, `record`.
 
-**New season files**: `roster2034.csv`, `allteams2034.csv`.
+**`offseason/offseason_{year}.json`**: every step, for the app's reveal.
+`steps` lists the order. Players appear by `pid`, `name` and career `season`.
+- `moves`: teams changing tier, with their new division
+- `retirements` (with chance and reasons), `gave_up`
+- `rookie_class`: attributes, rating, hidden ceiling (the app decides what to
+  show)
+- `scouting`: for every player without stats, the consensus report (current
+  and upside grades, attribute grades, text) and each team's grades
+- `cuts` (reason, the GM's value, seasons with the team), `cut_decisions`
+  (who left the league)
+- `signings` (round, kind: call-up, rookie, cut this year or unsigned pool,
+  from which team, the GM's value), `signing_rounds`, `walk_ons`, `unsigned`
+- `development`: ratings before and after, change and any breakout or collapse
+- `rosters` (final, best first) and `tiers` (the drift report)
 
-**Reproducible**: each offseason uses a fixed random seed (the year), so
-re-running 2033 → 2034 gives the same result.
+The consensus report's attribute grades use their own random stream, seeded
+from the year, so writing the reveal doesn't change any decision.
 
-**Year as a parameter**: `main.py`, `create_teams.py` and the build scripts
-hard-code 2033 today. They'll take the season year as an input.
+**New season files**: `roster{year}.csv` (same columns as 2033) and
+`allteams{year}.csv` (Score is the team's average overall).
 
-**Modules**:
-- `development.py`: section 3 (built)
-- `season_stats.py`: stat lines, real and emulated (built)
-- `retirement.py`: section 5.1 and giving up (built)
-- `rookies.py`: rookie classes (built)
-- `scouting.py`: scouting reports (built)
-- `gm.py`: GM traits, valuation, cut decisions (built)
-- `market.py`: cut players' decisions and signing rounds (built)
-- `offseason.py`: runs the sequence and writes the files
+**Reproducible**: the random seed is the year, and the first `--write` copies
+its inputs to `snapshots/pre{year}/`, which later runs read. Rerunning gives
+byte-identical files. The snapshot is also the backup of 2033's
+`season_all_tiers.pkl` and `player_db.pkl`. `gms.json` is listed as missing
+in the 2034 snapshot, since it didn't exist yet. The harness with
+`--first-seed 2034 --seeds 1` reproduces the real offseason too: its first
+year matches the real one's counts.
+
+**Year as a parameter**: `create_teams.py` loads the newest
+`allteams{year}.csv` (or the `DB_YEAR` environment variable) as
+`SEASON_YEAR`, and `main.py` uses it for the schedule, tournaments and
+playoffs. `main.py` still saves to `season_all_tiers.pkl`, so the 2033 season
+survives only in `snapshots/pre2034/`.
+
+**Modules** (all built):
+- `development.py`: section 3
+- `season_stats.py`: stat lines, real and emulated
+- `retirement.py`: section 5.1 and giving up
+- `rookies.py`: rookie classes
+- `scouting.py`: scouting reports
+- `gm.py`: GM traits, valuation, cut decisions
+- `market.py`: cut players' decisions and signing rounds
+- `offseason.py`: `run_offseason()` (the sequence, shared with the harness),
+  divisions, and the real offseason's inputs and files
 - `offseason_harness.py`: section 9
 
-**App**: a new **Offseason** tab with one step per section 4 row, revealed one
-at a time, like the weekly schedule reveal. `news.py` gets offseason stories
-(notable retirements, surprising cuts, top-graded rookies, big signings).
+### 10.1 Running it
+
+```
+python offseason.py              # dry run: counts only, writes nothing
+python offseason.py --write      # writes the files above
+python main.py                   # plays the 2034 season
+```
+
+The dry run prints only counts, so the news is saved for the app.
+
+A later offseason (2035) reads gms.json, player_db's traits, unsigned players
+and hype, `allteams2034.csv`, and stat lines from `history.json`. That means
+`history_app/build_history.py` has to learn to read the 2034 season first.
+
+### 10.2 Divisions
+
+`build_schedule.py` needs 8 teams in each of East, Midwest, South and West in
+every tier. The divisions are loose regions that differ by tier (Tier 1's
+South runs from Tucson to Orlando), and promotion and relegation unbalance
+them. In 2034 Tier 2's South loses four teams and gains one.
+
+`assign_divisions` works on each tier separately:
+1. Each division's centre is the average location of the teams staying in it.
+2. A team's cost in a division is its distance from that centre, plus 1
+   degree (about 110 km) if it stayed in its tier and would leave its
+   division.
+3. Teams start in last season's division, then the cheapest moves out of
+   overfull divisions are made.
+4. Pairs of teams then swap divisions while that lowers the total cost. This
+   lets the fix pass through a chain of divisions (West → Midwest → South)
+   instead of sending Fargo to the South.
+
+A large stay penalty made the teams that changed tier take very odd spots
+(Portland, ME to the Midwest, Houston to the Midwest). With 1 degree, 20
+teams change division in 2034, most of them toward their region: Omaha,
+Fargo, South Dakota and Lincoln to the Midwest; Tallahassee and Pensacola to
+the South; Tucson and Mesa to the West. History shows divisions were
+reshuffled freely before: 219 of 510 tier moves came with a new division.
+
+### 10.3 The 2034 offseason (counts)
+
+- 24 teams changed tier and 20 changed division.
+- 57 players retired.
+- The rookie class had 122 players (46 from college).
+- Teams made 158 cuts: 108 teams cut 1, 10 cut 2 and 10 cut 3. 28 cut players
+  left the league.
+- There were 394 signings over 263 rounds: 179 call-ups, 112 players cut this
+  year and 103 rookies.
+- No walk-ons were needed; 37 players are unsigned.
+- Starting tier means and spreads: 363 / 42, 260 / 37, 188 / 38, 144 / 30.
+  These are in line with the harness's first year.
 
 ---
 
@@ -662,7 +738,7 @@ at a time, like the weekly schedule reveal. `news.py` gets offseason stories
 3. **GMs, cuts, signing rounds**: the full harness and tuning to the section 9
    targets. *(Done.)*
 4. **The real 2033 → 2034 offseason**: write the 2034 files; make the season
-   year a parameter in `main.py` and the other scripts.
+   year a parameter in `main.py` and the other scripts. *(Done: section 10.)*
 5. **App Offseason tab** with the step-by-step reveal and news stories.
 6. **Later**: contracts, firing GMs, GM report cards, trades.
 

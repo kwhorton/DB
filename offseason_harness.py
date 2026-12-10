@@ -30,14 +30,12 @@ promotions and relegations. Stand-ins for things the harness doesn't simulate:
 import argparse
 import ast
 import pickle
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import numpy as np
 
 from development import (ATTRS, TIERS, UNSIGNED, DevParams, drift_report,
                          existing_player_traits, offseason_change, overall)
-from retirement import decide
-from rookies import class_size, make_class
 from scouting import draw_hype
 from season_stats import emulate_season, load_history_lines
 
@@ -138,10 +136,10 @@ def load_teams(players, path='allteams2033.csv'):
     return teams
 
 
-def team_since(pid, team, history):
-    """First season of the player's current unbroken stay with `team`, from
-    the stat lines (2031 on)."""
-    year = START_YEAR
+def team_since(pid, team, history, last_season=START_YEAR):
+    """First season of the player's current unbroken stay with `team` (their
+    team in `last_season`), from the stat lines (2031 on)."""
+    year = last_season
     while history.get(year - 1, {}).get(pid, {}).get('team') == team:
         year -= 1
     return year
@@ -178,17 +176,15 @@ def emulate_standings(teams, rng):
     return moves
 
 
-def run(params, years, seeds, verbose, gm_params=None):
-    from gm import GMParams, build_features, choose_cuts, make_gm, value_matrix
-    from market import leaves_after_cut, signing_rounds
-    from rookies import make_rookie
-    from scouting import scout_grades
+def run(params, years, seeds, verbose, gm_params=None, first_seed=0):
+    from gm import GMParams, make_gm
+    from offseason import run_offseason
 
     gm_params = gm_params or GMParams()
     history = load_history_lines()
     tier_idx = {t: i for i, t in enumerate(TIERS)}
     summaries = []
-    for seed in range(seeds):
+    for seed in range(first_seed, first_seed + seeds):
         rng = np.random.default_rng(seed)
         players = load_end_of_2033()
         for p in players:
@@ -202,7 +198,6 @@ def run(params, years, seeds, verbose, gm_params=None):
         for t in team_list:
             t['gm'] = make_gm(t['name'], START_YEAR + 1, rng, gm_params)
         gms = [t['gm'] for t in team_list]
-        skills = [g.traits['scouting'] for g in gms]
         lines_by_year = {y: dict(history[y]) for y in history}
         taken = {p['pid'] for p in players}
         moves = real_2033_moves()
@@ -219,140 +214,34 @@ def run(params, years, seeds, verbose, gm_params=None):
         rows = []
 
         for year in range(START_YEAR + 1, START_YEAR + 1 + years):
-            # 1. Promotion and relegation
-            relegated = {n for n, t in teams.items() if tier_idx[moves[n]] > tier_idx[t['tier']]}
-            for n, t in teams.items():
-                t['tier'] = moves[n]
-
-            # 2. Retirements
-            n_retired = gave_up = 0
-            for t in team_list:
-                keep = []
-                for p in t['roster']:
-                    retires, _, _ = decide(rng, season_of(p, year - 1), lines_by_year.get(year - 1, {}).get(p['pid']),
-                                           lines_by_year.get(year - 2, {}).get(p['pid']),
-                                           relegated=t['name'] in relegated)
-                    if retires:
-                        n_retired += 1
-                        retired_careers.append(season_of(p, year - 1))
-                        if p['entry'] > START_YEAR:
-                            cohort_peak[p['entry']].append(peak[p['pid']])
-                    else:
-                        keep.append(p)
-                t['roster'] = keep
-            stay = []
-            for p in pool:
-                retires, _, _ = decide(rng, season_of(p, year - 1), None, None,
-                                       unsigned_years=p['unsigned_years'])
-                if retires:
-                    gave_up += 1
+            log = run_offseason(team_list, pool, moves, lines_by_year, year, rng, taken,
+                                params, gm_params, call_ups=CALL_UPS)
+            pool = log['pool']
+            for kind in ('retired', 'gave_up', 'cut_left'):
+                for r in log[kind]:
+                    p = r['player']
+                    if kind != 'gave_up':
+                        retired_careers.append(r['season'])
                     if p['entry'] > START_YEAR:
                         cohort_peak[p['entry']].append(peak[p['pid']])
-                else:
-                    stay.append(p)
-            pool = stay
-
-            # 3. Rookie class
-            rookies = make_class(year, class_size(n_retired, len(pool)), rng, taken, dev=params)
-            for r in rookies:
-                peak[r['pid']] = overall(r['attrs'])
-
-            # Every GM values every player
-            rostered = [p for t in team_list for p in t['roster']]
-            everyone = rostered + pool + rookies
+            for p in log['rookies'] + [w['player'] for w in log['walk_ons']]:
+                peak[p['pid']] = overall(p['attrs'])
+            everyone, V, changes = log['_everyone'], log['_V'], log['_changes']
+            kinds, rookie_tiers = defaultdict(int), defaultdict(int)
+            for s in log['signings']:
+                kinds[s['kind']] += 1
+                if s['kind'] == 'rookie':
+                    rookie_tiers[teams[s['team']]['tier']] += 1
+            team_pos = {t['name']: ti for ti, t in enumerate(team_list)}
             index = {p['pid']: i for i, p in enumerate(everyone)}
-            feats = build_features(everyone, year, lines_by_year)
-            no_stats = [i for i in range(len(everyone)) if not feats['has_stats'][i]]
-            rc = np.full((len(gms), len(everyone)), np.nan)
-            ru = np.full((len(gms), len(everyone)), np.nan)
-            if no_stats:
-                c, u = scout_grades([everyone[i] for i in no_stats], skills, rng, year, dev=params)
-                rc[:, no_stats], ru[:, no_stats] = c, u
-            V = value_matrix(gms, feats, rc, ru, gm_params, dev=params, rng=rng)['value']
-
-            # 4. Cuts. Each GM knows who is available: rookies, the unsigned
-            #    pool and (with call-ups) players on lower-tier teams
-            known = [index[p['pid']] for p in pool + rookies]
-            lower = {ti: [index[p['pid']] for t in team_list if tier_idx[t['tier']] > ti
-                          for p in t['roster']] if CALL_UPS else [] for ti in range(len(TIERS))}
-            cut_by, cut_players, cuts_per_team = {}, [], []
-            for ti, t in enumerate(team_list):
-                ri = [index[p['pid']] for p in t['roster']]
-                tenure = [year - p['team_since'] for p in t['roster']]
-                cuts = choose_cuts(t['gm'], tier_idx[t['tier']], V[ti, ri], tenure,
-                                   V[ti, known + lower[tier_idx[t['tier']]]],
-                                   TEAM_SIZE - len(t['roster']), gm_params)
-                gone = {i for i, _ in cuts}
-                cuts_per_team.append(len(cuts))
-                for i in gone:
-                    p = t['roster'][i]
-                    cut_by[index[p['pid']]] = {ti}
-                    cut_players.append(p)
-                t['roster'] = [p for i, p in enumerate(t['roster']) if i not in gone]
-
-            # 5. Cut players: leave, or look for a team
-            cut_left = 0
-            free_agents = []
-            for p in cut_players:
-                if leaves_after_cut(season_of(p, year - 1), rng):
-                    cut_left += 1
-                    retired_careers.append(season_of(p, year - 1))
-                    if p['entry'] > START_YEAR:
-                        cohort_peak[p['entry']].append(peak[p['pid']])
-                    del cut_by[index[p['pid']]]
-                else:
-                    free_agents.append(p)
-
-            # 6. Signing rounds
-            available = [index[p['pid']] for p in pool + rookies + free_agents]
-            infos = [{'name': t['name'], 'tier_idx': tier_idx[t['tier']], 'notoriety': t['notoriety']}
-                     for t in team_list]
-            openings = [TEAM_SIZE - len(t['roster']) for t in team_list]
-            roster_of = {index[p['pid']]: ti for ti, t in enumerate(team_list) for p in t['roster']}
-            signings, n_rounds = signing_rounds(infos, openings, V, available, cut_by, rng,
-                                                roster_of if CALL_UPS else None)
-            kinds = defaultdict(int)
-            rookie_tiers = defaultdict(int)
-            signed = set()
-            for _, ti, pi, from_ti in signings:
-                p = everyone[pi]
-                if from_ti is not None:
-                    team_list[from_ti]['roster'].remove(p)
-                kind = ('call-up' if from_ti is not None else 'rookie' if p['entry'] == year else
-                        'cut this year' if pi in cut_by else 'unsigned pool')
-                kinds[kind] += 1
-                if kind == 'rookie':
-                    rookie_tiers[team_list[ti]['tier']] += 1
-                p['team_since'] = year
-                p['unsigned_years'] = 0
-                team_list[ti]['roster'].append(p)
-                signed.add(pi)
-            walk_ons = 0
-            for t in team_list:
-                while len(t['roster']) < TEAM_SIZE:
-                    w = make_rookie(year, rng, taken, dev=params)
-                    w['team_since'] = year
-                    peak[w['pid']] = overall(w['attrs'])
-                    t['roster'].append(w)
-                    walk_ons += 1
-            pool = [everyone[i] for i in available if i not in signed]
-            for p in pool:
-                p['unsigned_years'] += 1
-                p['tier'] = None
+            signings = [(s['round'], team_pos[s['team']], index[s['player']['pid']], None)
+                        for s in log['signings']]
+            n_retired, gave_up, cut_left = len(log['retired']), len(log['gave_up']), len(log['cut_left'])
+            rookies, n_rounds, walk_ons = log['rookies'], log['rounds'], len(log['walk_ons'])
+            cuts_by_team = Counter(c['team'] for c in log['cuts'])
+            cuts_per_team = [cuts_by_team[t['name']] for t in team_list]
             unsigned_rookies = [p for p in pool if p['entry'] == year]
-
-            # 7. Development
-            changes = []
-            for t in team_list:
-                for p in t['roster']:
-                    p['tier'] = t['tier']
-                    p['team'] = t['name']
-            for p in [p for t in team_list for p in t['roster']] + pool:
-                season = season_of(p, year)
-                if season > 1:
-                    p['attrs'], detail = offseason_change(p['attrs'], p['traits'], season,
-                                                          p['tier'], rng, params)
-                    changes.append(detail['change'])
+            signed_rookies = [s['player'] for s in log['signings'] if s['kind'] == 'rookie']
 
             # The season
             rostered = [p for t in team_list for p in t['roster']]
@@ -388,7 +277,6 @@ def run(params, years, seeds, verbose, gm_params=None):
             t1_median = np.median(by_tier['Tier 1'])
             age = {t: np.mean([season_of(p, year) for p in rostered if p['tier'] == t]) for t in TIERS}
             league = np.percentile([overall(p['attrs']) for p in rostered], LEAGUE_PCTS)
-            signed_rookies = [everyone[pi] for _, _, pi, f in signings if everyone[pi]['entry'] == year and f is None]
             rows.append({
                 'year': year, 'drift': drift_report(by_tier), 'age': age, 'league': league,
                 'retired': n_retired, 'gave_up': gave_up, 'class': len(rookies),
@@ -414,7 +302,7 @@ def run(params, years, seeds, verbose, gm_params=None):
         summaries.append({'rows': rows, 'careers': retired_careers, 'cohort_peak': cohort_peak,
                           'gm_rows': gm_rows, 'aging': aging_seen})
 
-        if verbose or seed == 0:
+        if verbose or seed == first_seed:
             print_run(seed, rows)
 
     print_summary(summaries, years)
@@ -527,6 +415,9 @@ def main():
     ap.add_argument('--gm', action='append', default=[], metavar='NAME=VALUE',
                     help='override a GMParams value, e.g. --gm k_games=150')
     ap.add_argument('--no-call-ups', action='store_true', help='players move only when cut')
+    ap.add_argument('--first-seed', type=int, default=0,
+                    help='seeds run from this one (offseason.py uses the year: --first-seed 2034 '
+                         '--seeds 1 starts with the real 2034 offseason)')
     ap.add_argument('--verbose', action='store_true', help='print every seed, not just the first')
     args = ap.parse_args()
     global CALL_UPS
@@ -547,7 +438,7 @@ def main():
     if args.mode == 'check':
         check(params, args.seeds)
     else:
-        run(params, args.years, args.seeds, args.verbose, gm_params)
+        run(params, args.years, args.seeds, args.verbose, gm_params, args.first_seed)
 
 
 if __name__ == '__main__':

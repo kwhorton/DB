@@ -25,7 +25,7 @@ for tier_name in tier_names:
     print(f"Teams loaded: {len(teams)}")
     
     # Build schedule for this tier
-    schedule = build_h2h_schedule(teams, year=2033)
+    schedule = build_h2h_schedule(teams, year=SEASON_YEAR)
     print(f"Schedule built: {len(schedule)} head-to-head matches")
     
     # Run head-to-head matches
@@ -46,7 +46,7 @@ for tier_name in tier_names:
         teams_lists = get_tourney_list(teams, tourney_type)
         
         for i in range(4):
-            tourney = Tournament(teams_lists[i], 2033, week_num)
+            tourney = Tournament(teams_lists[i], SEASON_YEAR, week_num)
             tourney.type = tourney_type
             tourney.subtype = get_tourney_subtype(tourney_type, i, teams_lists[i])
             tourney.run_tourney()
@@ -63,7 +63,7 @@ for tier_name in tier_names:
         tourney.id = idx
 
     # Playoffs (kept apart from the regular-season schedule and tournaments)
-    playoff_seeds, playoff_rounds = run_playoffs(teams, 2033)
+    playoff_seeds, playoff_rounds = run_playoffs(teams, SEASON_YEAR)
     champion = playoff_rounds[-1].finish_order[0]
     print(f"  Playoffs: {len(playoff_seeds)} teams")
 
