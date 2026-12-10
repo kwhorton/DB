@@ -1,7 +1,9 @@
 # Offseason Design: Player Development and Roster Moves
 
-Status: **step 1 (development) built**: `development.py`, tested with
-`offseason_harness.py`. Steps 2–6 are still designs. This is the reference for moving from one
+Status: **steps 1–2 built**: development (`development.py`), and rookies,
+scouting and retirement (`rookies.py`, `scouting.py`, `retirement.py`,
+`season_stats.py`), all tested with `offseason_harness.py`. Steps 3–6 are
+still designs. This is the reference for moving from one
 season to the next, starting with 2033 → 2034.
 
 Every number marked *(start)* is a starting value to be tuned in the test
@@ -98,9 +100,13 @@ in their 2nd season.
 | `peak_shift` | Early bloomer (−) or late bloomer (+), in seasons | N(0, 1.2), clipped to ±3 |
 | `background` | High school or college (this one is visible) | About 60% HS, 40% college |
 
-Overall ceiling for rookies *(tuned)*: 10% ≤ 105, 25% ≤ 175, 50% ≤ 290,
-75% ≤ 385, 90% ≤ 405, 98% ≤ 425, highest 440. A ceiling can sit up to 30
-below a rookie's entry rating; those players never grow much. Players settle
+Overall ceiling for a whole rookie class *(tuned in step 2)*: 30% ≤ 85,
+37% ≤ 105, 47.5% ≤ 175, 65% ≤ 290, 82.5% ≤ 385, 93% ≤ 405, 98.6% ≤ 425,
+highest 440. The bottom third are players teams' scouting mostly screens out:
+they go unsigned. Among the rookies who sign, ceilings end up close to step 1's
+distribution (10% ≤ 105, 25% ≤ 175, 50% ≤ 290, 75% ≤ 385, 90% ≤ 405,
+98% ≤ 425). A ceiling can sit up to 30 below a rookie's entry rating; those
+players never grow much. Players settle
 about 15–20 above their ceiling, because in-season gains keep pushing them up
 (see "growth" below).
 
@@ -170,32 +176,49 @@ Development runs after signings (section 4). GMs always decide on last
 season's stats, so a new signing can turn out to have peaked, or a cut player
 can take off.
 
-### 3.4 Harness results for step 1
+### 3.4 Harness results (through step 2)
 
-Run with `python offseason_harness.py run --seeds 6`. Until GMs exist, the
-harness fills tiers by true rating (the best 256 in Tier 1, and so on);
-retirement uses section 5.1's chances; each year's retirees are replaced by a
-rookie class.
+Run with `python offseason_harness.py run --seeds 6`. Each simulated offseason
+runs retirement from stat lines (section 5.1), a rookie class with scouting
+reports (section 7), signings and development; each season adds +6 in-season
+growth and emulated stat lines (section 9). Until GMs exist (step 3):
+- openings go to the rookies and unsigned players with the best consensus
+  scouting report,
+- tiers are filled by true rating (the best 256 in Tier 1, and so on),
+- nobody is cut, so the unsigned pool holds only rookies nobody signed.
 
 After 20 seasons, averaged over 6 seeds:
 
 | | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
 |---|---|---|---|---|
-| Mean (2033) | 362 (366) | 263 (272) | 185 (189) | 127 (123) |
-| Spread (2033) | 37 (33) | 25 (34) | 20 (25) | 18 (22) |
+| Mean (2033) | 366 (366) | 270 (272) | 186 (189) | 120 (123) |
+| Spread (2033) | 34 (33) | 25 (34) | 23 (25) | 18 (22) |
 
 | Whole league percentile | 10% | 25% | 50% | 75% | 90% | 98% |
 |---|---|---|---|---|---|---|
-| After 20 seasons | 124 | 154 | 222 | 307 | 369 | 421 |
+| After 20 seasons | 116 | 150 | 227 | 314 | 372 | 418 |
 | 2033 | 116 | 153 | 223 | 320 | 375 | 414 |
 
-- Year by year, tiers stay within about 10 of their targets, with a dip in the
-  late 2030s as today's older Tier 1 players retire.
-- About 81 retirements a year; median career 14 seasons.
-- Rookies' peak overall: median 288, top 10% 408, top 2% 447.
+- Year by year, tiers wander up to about 20 from their targets and come back.
+  The biggest dip is around 2039–2043, as today's older Tier 1 players retire
+  in a wave.
+- About 82 retirements a year; median career 14 seasons.
+- Rookie classes: about 118 a year. Signed rookies enter at 135 on average
+  (2033's real rookies: 134).
+- Scouting works but isn't perfect: signed rookies' average ceiling is 289,
+  unsigned rookies' 123. About 7 a year sign later from the unsigned pool
+  (late bloomers and players scouting missed); about 32 a year give up.
+- The unsigned pool holds 65–103 players.
 - Tiers 2 and 3 come out narrower than today because perfect sorting makes
   each tier a clean band. Real tiers overlap, which should return once GMs
   build rosters.
+
+**Why step 2 changed the ceilings.** Once teams chose rookies by scouting
+reports, they screened out the weakest third of every class. The league
+drifted up by about 50 at the bottom until the class was redrawn: lower entry
+ratings and a low-ceiling bottom third, so the rookies who sign match step 1's.
+Cuts arrive in step 3 and screen players again, so the values will be checked
+once more then.
 
 `python offseason_harness.py check` compares one offseason with the real
 2032 → 2033 one. Values can be tried without editing code, for example
@@ -238,11 +261,20 @@ Each player retires with probability `base(season) × modifiers`.
 | Base chance *(start)* | 1% | 3% | 8% | 15% | 25% | 40% | 60% |
 
 Modifiers *(start)*:
-- ×1.5 if impact per game fell from the previous season,
-- ×1.5 if in the bottom quarter of their tier,
+- ×1.5 if impact per game fell clearly from the previous season: by more than
+  0.03 above-average points a game, in the same tier,
+- ×1.5 if in the bottom quarter of their tier by impact per game, or if they
+  played fewer than 40 games,
 - ×1.3 if the team was relegated.
 
-Players can't see their own rating either. They react to their own stats.
+Players can't see their own rating either. They react to their own stats
+(section 9's stat lines). Each retirement records its reasons for the
+transactions log, for example "season 15, impact fell, bottom quarter of tier".
+
+`python retirement.py` shows the outlook after the real 2033 season: about 59
+expected retirements (34 from Tier 1, where most long-serving players are),
+and the 25 most likely, with their chances and reasons. It's a preview of
+chances, not a draw, and writes nothing.
 
 ### 5.2 After being cut
 
@@ -354,30 +386,58 @@ Retirements don't count toward either limit.
 
 ## 7. Rookies and scouting
 
-**Class size** = expected players leaving the league this offseason
-(retirements, cut players who leave, unsigned players who give up) + 15
-*(start)*. Openings are higher than that, at least 128 a year because of the
+**Class size** = retirements + expected cut players who leave (20) + 15
+*(start)*, reduced when the unsigned pool is above 120 and raised when it is
+below 30. Openings are higher than that, at least 128 a year because of the
 required cuts, but most of them go to cut players signing elsewhere. Unsigned
 players carry over, so the harness checks that the pool neither runs dry nor
 balloons.
 
-**True entry rating** *(start)*, an overall rating with attributes spread
-around it:
-- about 88% from N(130, 20),
-- about 10% from N(185, 20),
-- about 2% from N(230, 20).
+**True entry rating** *(tuned in step 2)*, an overall rating, with each
+attribute N(0, 10) around it:
+- about 88% from N(104, 20),
+- about 10% from N(155, 20),
+- about 2% from N(200, 20).
+
+The class starts lower than the rookies who make rosters, because teams sign
+the ones they rate best. Each rookie gets an ID like the existing ones (two
+letters, four digits, the two-digit entry year) and, in the real offseason, a
+name from `Names.xlsx`.
 
 **Background.** College players come in more polished (+15 entry rating
 *(start)*) with less growth ahead (−1 to `peak_shift`). High school players
 come in rawer and later-blooming.
 
 **Scouting reports (one per team per rookie):**
-- Grades on a 20–80 scale for current ability and upside, plus a grade for
-  each attribute and a short line of text (for example "quick feet, raw arm").
-- Error = shared noise (every team misreads the same player the same way: hype
-  or under-the-radar) + that team's own noise (based on `scouting`).
-- The app shows the average of all teams' grades. Each GM's report stays
-  private.
+- Grades on the 20–80 scale, in steps of 5:
+  - **current:** 50 = a typical rookie who makes a roster (137), each 10
+    points = 29 rating points,
+  - **upside:** 50 = the median ceiling, each 10 points = one standard
+    deviation of ceiling percentile,
+  - a current grade for each attribute.
+- A short line of text built from the grades, for example "Quick feet, stone
+  hands, star upside" or "Soft arm, limited ceiling, raw".
+- Error = shared "hype" (every team misreads the same player the same way) +
+  that team's own error, smaller for a team that scouts well (skill 0–1).
+  In rating points *(tuned)*:
+
+  | | Hype | Team, best scout | Team, worst scout |
+  |---|---|---|---|
+  | Current | 15 | 10 | 25 |
+  | Upside | 75 | 50 | 110 |
+  | Each attribute | 12 | 12 | 28 |
+
+- Hype fades by 40% a year, so re-scouting an unsigned rookie a year later
+  is more accurate.
+- Accuracy (correlation with the truth): one average team's report 0.73 for
+  current ability and 0.69 for upside; the consensus of all teams 0.88 and
+  0.83. Upside is deliberately the least certain grade, which leaves room for
+  busts and late bloomers.
+- The app shows the consensus (the average of all teams' reports). Each GM's
+  report stays private.
+
+`python scouting.py` prints a sample class: each rookie's consensus report
+next to their true rating and ceiling.
 
 **Starting tier.** Whichever team signs them. A rookie with excellent reports
 can sign straight to Tier 1, and one nobody rates waits for a Tier 4 offer.
@@ -404,13 +464,23 @@ higher tiers. Each round is one step of the reveal in the app.
 
 ## 9. Test harness: many offseasons, fast
 
+**Stat lines** (`season_stats.py`) are what players and GMs see of a season:
+games, offense, defense and overall impact (Classic scoring, as in
+`awards.py`), impact per game above the tier average, and the player's rank
+within the tier. Real seasons (2031 on) are read from
+`history_app/data/history.json`, rebuilding impact from the counting stats.
+Measuring against the tier average each season keeps rule changes from
+distorting comparisons: 2033's catch rule tripled catches.
+
 Running the full game simulation 20 times to tune numbers would be too slow,
-so the harness uses a **fast stat emulator**:
-- Season impact (offense from Aim/Throw, defense from Speed/Hands) relative to
-  the tier average, plus noise.
-- Noise is set to match section 2: about 0.65 correlation between a full
-  season's impact and true rating.
-- Games played are drawn to match 2033 (about 230 a season).
+so the harness uses a **fast stat emulator** that produces stat lines in the
+same form, fitted to 2033:
+- per-game offense above the tier average = 0.0016 × (average of Aim and Throw
+  − the tier's average overall) + noise,
+- defense the same with Speed and Hands, and 0.0010,
+- noise variance = a constant + a part that shrinks with games played; offense
+  and defense noise are correlated (0.27),
+- games played drawn as N(226, 83), between 20 and 450.
 
 It then runs the whole offseason sequence about 20 times from the real 2033
 league, with several seeds. It checks:
@@ -465,9 +535,12 @@ re-running 2033 → 2034 gives the same result.
 **Year as a parameter**: `main.py`, `create_teams.py` and the build scripts
 hard-code 2033 today. They'll take the season year as an input.
 
-**Proposed modules**:
-- `development.py`: section 3
-- `rookies.py`: rookies and scouting
+**Modules**:
+- `development.py`: section 3 (built)
+- `season_stats.py`: stat lines, real and emulated (built)
+- `retirement.py`: section 5.1 and giving up (built)
+- `rookies.py`: rookie classes (built)
+- `scouting.py`: scouting reports (built)
 - `gm.py`: GM traits, valuation, cut decisions
 - `market.py`: signing rounds
 - `offseason.py`: runs the sequence and writes the files
@@ -505,8 +578,8 @@ at a time, like the weekly schedule reveal. `news.py` gets offseason stories
 
 1. **Development**: hidden traits (including assigning them to existing
    players), the offseason change, the drift report, and a first harness with
-   fixed rosters.
-2. **Rookies, scouting, retirement**, and the fast stat emulator.
+   fixed rosters. *(Done.)*
+2. **Rookies, scouting, retirement**, and the fast stat emulator. *(Done.)*
 3. **GMs, cuts, signing rounds**: the full harness and tuning to the section 9
    targets.
 4. **The real 2033 → 2034 offseason**: write the 2034 files; make the season

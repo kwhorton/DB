@@ -32,8 +32,8 @@ UNSIGNED = None     # the "tier" of a player without a team
 TIER_TARGETS = {'Tier 1': (366, 33), 'Tier 2': (272, 34),
                 'Tier 3': (189, 25), 'Tier 4': (123, 22)}
 
-# Overall entry rating of a rookie class (see rookie_entry_rating)
-ROOKIE_MIX = ((0.88, 130, 20), (0.10, 185, 20), (0.02, 230, 20))
+# A typical rookie who makes a roster (2033's rookies averaged 134): the
+# fixed reference for scouting grades (50 = this, 10 points = one ROOKIE_SD)
 ROOKIE_MEAN, ROOKIE_SD = 137.5, 29.0
 
 
@@ -60,11 +60,17 @@ class DevParams:
     collapse_p: float = 0.025
     collapse: tuple = (20.0, 35.0)
     floor: float = 75.0
+    # Overall entry rating of a whole rookie class, as (share, mean, sd).
+    # The class is bigger than the openings and teams sign the ones they
+    # rate best, so the class starts below the rookies who make rosters.
+    rookie_mix: tuple = ((0.88, 104, 20), (0.10, 155, 20), (0.02, 200, 20))
     # Rookie overall ceiling, as (percentile, rating) points. Tuned with
     # offseason_harness.py so the league keeps its 2033 shape: players settle
-    # about 15-20 above their ceiling, because of in-season gains.
-    ceiling_points: tuple = ((0.0, 85), (0.10, 105), (0.25, 175), (0.50, 290),
-                             (0.75, 385), (0.90, 405), (0.98, 425), (1.0, 440))
+    # about 15-20 above their ceiling, because of in-season gains. The bottom
+    # third mostly goes unsigned: teams' scouting screens them out.
+    ceiling_points: tuple = ((0.0, 70), (0.30, 85), (0.37, 105), (0.475, 175),
+                             (0.65, 290), (0.825, 385), (0.93, 405), (0.986, 425),
+                             (1.0, 440))
     ceiling_entry_corr: float = 0.5  # better rookies tend to have higher ceilings
     ceiling_min_gap: float = -30.0   # a ceiling is never more than 30 below entry
     ceiling_attr_sd: float = 15.0    # each attribute's ceiling around the overall
@@ -115,11 +121,18 @@ def _peak_shift(background, rng, params):
     return float(np.clip(shift, -params.peak_shift_max, params.peak_shift_max))
 
 
-def rookie_entry_rating(rng):
-    """One rookie's true overall rating at entry, from ROOKIE_MIX."""
-    weights = [w for w, _, _ in ROOKIE_MIX]
-    _, mean, sd = ROOKIE_MIX[rng.choice(len(ROOKIE_MIX), p=weights)]
+def rookie_entry_rating(rng, params=DevParams()):
+    """One rookie's true overall rating at entry, from params.rookie_mix."""
+    weights = [w for w, _, _ in params.rookie_mix]
+    _, mean, sd = params.rookie_mix[rng.choice(len(params.rookie_mix), p=weights)]
     return float(rng.normal(mean, sd))
+
+
+def rookie_mix_stats(params):
+    """(mean, sd) of the rookie entry rating mixture."""
+    mean = sum(w * m for w, m, _ in params.rookie_mix)
+    var = sum(w * (sd**2 + m**2) for w, m, sd in params.rookie_mix) - mean**2
+    return mean, math.sqrt(var)
 
 
 def rookie_traits(entry_attrs, rng, params=DevParams(), background=None):
@@ -131,7 +144,8 @@ def rookie_traits(entry_attrs, rng, params=DevParams(), background=None):
         background = 'College' if rng.random() < params.college_share else 'HS'
     entry = overall(entry_attrs)
     rho = params.ceiling_entry_corr
-    z = rho * (entry - ROOKIE_MEAN) / ROOKIE_SD + math.sqrt(1 - rho**2) * rng.normal()
+    mix_mean, mix_sd = rookie_mix_stats(params)
+    z = rho * (entry - mix_mean) / mix_sd + math.sqrt(1 - rho**2) * rng.normal()
     ceiling = max(_ceiling_at(_norm_cdf(z), params), entry + params.ceiling_min_gap)
     return {
         'background': background,
