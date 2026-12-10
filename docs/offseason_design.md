@@ -27,7 +27,9 @@ harness (section 9) before the real offseason is run.
 | Cut players | Can sign anywhere, including another team in the same tier, if invited; or leave the league |
 | Unsigned players | Stay in the free-agent pool and can sign in a later offseason |
 | Signing order | All teams offer at the same time; the player's preference settles competing offers. Offers are held: a player keeps the best one and trades up if a better one arrives (section 8) |
-| Call-ups *(proposed in step 3, to confirm)* | A team may sign a player from a team in a lower tier; the player always accepts. Without this the tiers stop being tiers within a few seasons (section 8) |
+| Call-ups | A team may sign a player from a team in a lower tier; the player always accepts. Without this the tiers stop being tiers within a few seasons (section 8) |
+| Contested signings | Within a tier, the better-known team (Notoriety) wins a player both want |
+| Spread within tiers | Wider than 2033 is accepted: rosters change a few players a year, so each tier keeps some players who belong a level up or down |
 | GM names | Generated from `Names.xlsx`, like player names |
 | Retirement | The player decides, based on age and declining performance |
 | Rookies | Come from high school or college and can start in any tier; GMs see scouting reports, not ratings |
@@ -668,12 +670,5 @@ at a time, like the weekly schedule reveal. `news.py` gets offseason stories
 
 ## 13. Questions still open
 
-1. **Call-ups** (section 8): keep them? They weren't in the original design,
-   but without them the tiers stop being tiers.
-2. **Notoriety decides contested signings within a tier.** The best-known
-   teams in each tier get first claim on the players everyone wants. Keep, or
-   soften (for example, worse record first, or a random draw each offseason)?
-3. **Spread within tiers** is wider than in 2033 (section 9.1). Accept it as
-   the cost of a league where rosters change a few players at a time, or
-   allow more movement (a higher cut cap, or call-ups of more than the
-   openings)?
+None. Settled after step 3: keep call-ups, keep notoriety as the tiebreak for
+contested signings, and accept the wider spread within tiers.
