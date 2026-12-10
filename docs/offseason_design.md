@@ -692,6 +692,52 @@ Fargo, South Dakota and Lincoln to the Midwest; Tallahassee and Pensacola to
 the South; Tucson and Mesa to the West. History shows divisions were
 reshuffled freely before: 219 of 510 tier moves came with a new division.
 
+### 10.4 The app's Offseason tab
+
+`/offseason` (nav: Offseason) shows the newest `offseason/offseason_{year}.json`
+in 11 steps, revealed one at a time:
+1. Promotion & relegation
+2. Retirements
+3. Rookie class
+4. Cuts
+5. Cut players decide
+6.–9. Signings: Tier 1, Tier 2, Tier 3, Tier 4
+10. Training camp
+11. Opening day
+
+Signings are revealed a tier at a time, top-down, because that's the order
+the market settles them in.
+
+The session keeps how many steps are revealed (per year), like the week
+selector:
+- **Reveal** opens the next step.
+- **Show everything** reveals all steps.
+- **Start over** hides them again.
+
+A step that isn't revealed can't be opened by URL.
+
+Each step opens with two to five news articles (`offseason_news.py`), styled
+like the home page's. Below them are its tables. Cuts, training camp and
+opening day follow the tier selector; each signings step shows its own tier.
+
+What's shown is what fans could know:
+- moves and divisions;
+- ratings and last season's stat lines (games, and where the player ranked in
+  their tier by impact);
+- consensus scouting reports, with "scouts split" on the tenth whose upside
+  grades vary most between teams;
+- GMs' names and stated reasons ("Weakest fit on the roster", "Made room for
+  an upgrade");
+- signing rounds and how each player arrived (call-up, rookie, free agent,
+  returning).
+
+Never shown: ceilings, peak timing, GM philosophies, and the GMs' private
+valuations.
+
+`offseason_view.py` arranges the log for the page; `offseason_news.py` writes
+the articles. The prose is seeded from the year and step, so it reads the
+same on every visit.
+
 ### 10.3 The 2034 offseason (counts)
 
 - 24 teams changed tier and 20 changed division.
@@ -740,6 +786,7 @@ reshuffled freely before: 219 of 510 tier moves came with a new division.
 4. **The real 2033 → 2034 offseason**: write the 2034 files; make the season
    year a parameter in `main.py` and the other scripts. *(Done: section 10.)*
 5. **App Offseason tab** with the step-by-step reveal and news stories.
+   *(Done: section 10.4.)*
 6. **Later**: contracts, firing GMs, GM report cards, trades.
 
 ---

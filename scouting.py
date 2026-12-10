@@ -93,7 +93,7 @@ def report_text(current, upside, attrs, background):
         parts.append('raw')
     if background == 'College' and current >= 50:
         parts.append('college-polished')
-    elif background == 'HS' and upside >= 55:
+    elif background == 'HS' and upside >= 55 and current < 50:
         parts.append('high-school project')
     text = ', '.join(parts) or 'no standout tools'
     return text[0].upper() + text[1:]
