@@ -63,14 +63,14 @@ class DevParams:
     # Overall entry rating of a whole rookie class, as (share, mean, sd).
     # The class is bigger than the openings and teams sign the ones they
     # rate best, so the class starts below the rookies who make rosters.
-    rookie_mix: tuple = ((0.88, 104, 20), (0.10, 155, 20), (0.02, 200, 20))
+    rookie_mix: tuple = ((0.88, 111, 20), (0.10, 162, 20), (0.02, 207, 20))
     # Rookie overall ceiling, as (percentile, rating) points. Tuned with
     # offseason_harness.py so the league keeps its 2033 shape: players settle
     # about 15-20 above their ceiling, because of in-season gains. The bottom
-    # third mostly goes unsigned: teams' scouting screens them out.
-    ceiling_points: tuple = ((0.0, 70), (0.30, 85), (0.37, 105), (0.475, 175),
-                             (0.65, 290), (0.825, 385), (0.93, 405), (0.986, 425),
-                             (1.0, 440))
+    # third mostly goes unsigned: GMs' scouting screens them out.
+    ceiling_points: tuple = ((0.0, 70), (0.30, 85), (0.37, 130), (0.475, 245),
+                             (0.65, 350), (0.825, 405), (0.93, 420), (0.986, 435),
+                             (1.0, 450))
     ceiling_entry_corr: float = 0.5  # better rookies tend to have higher ceilings
     ceiling_min_gap: float = -30.0   # a ceiling is never more than 30 below entry
     ceiling_attr_sd: float = 15.0    # each attribute's ceiling around the overall

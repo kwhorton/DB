@@ -21,6 +21,8 @@ Every report is wrong in two ways:
 """
 import math
 from dataclasses import dataclass
+
+import numpy as np
 from statistics import NormalDist
 
 from development import (ATTRS, ROOKIE_MEAN, ROOKIE_SD, DevParams,
@@ -113,6 +115,35 @@ def scout(player, team, skill, rng, years=0, params=ScoutParams(), dev=DevParams
              for a in ATTRS}
     return {'pid': player['pid'], 'team': team, 'current': cur, 'upside': ups,
             'attrs': attrs, 'text': report_text(cur, ups, attrs, player['background'])}
+
+
+def scout_grades(players, skills, rng, year, params=ScoutParams(), dev=DevParams()):
+    """Every team's current and upside grades for every player, as two
+    (teams x players) arrays: the same model as scout(), vectorized and
+    without attribute grades or text. skills: each team's scouting skill."""
+    skills = np.asarray(skills, dtype=float)[:, None]
+    fade = np.array([params.hype_fade ** (year - p['entry']) for p in players])[None]
+    cur_true = np.array([overall(p['attrs']) for p in players])[None]
+    ceil_true = np.array([overall(p['traits']['ceiling']) for p in players])[None]
+    hype_cur = np.array([p['hype']['current'] for p in players])[None]
+    hype_ups = np.array([p['hype']['upside'] for p in players])[None]
+    shape = (len(skills), len(players))
+
+    def team_sd(spec):
+        _, best, worst = spec
+        return worst + (best - worst) * skills
+
+    cur = cur_true + fade * hype_cur + rng.normal(size=shape) * team_sd(params.current)
+    ups = ceil_true + fade * hype_ups + rng.normal(size=shape) * team_sd(params.upside)
+    cur_g = (cur - ROOKIE_MEAN) / ROOKIE_SD
+    ps, vals = zip(*dev.ceiling_points)
+    pct = np.clip(np.interp(ups, vals, ps), 0.001, 0.999)
+    ups_g = np.array([_NORMAL.inv_cdf(x) for x in pct.ravel()]).reshape(shape)
+
+    def grade(z):
+        return np.clip(5 * np.round((50 + 10 * z) / 5), 20, 80)
+
+    return grade(cur_g), grade(ups_g)
 
 
 def consensus(reports, background):

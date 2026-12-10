@@ -9,22 +9,23 @@ never writes any file.
       season, next to what the real 2032 -> 2033 offseason did.
 
   python offseason_harness.py run [--years 20] [--seeds 3]
-      Many seasons in a row. Each offseason: retirements (from stat lines),
-      a rookie class with scouting reports, signings, development; then a
-      season (+6 in-season growth and emulated stat lines). Prints each
-      tier's level over time, the career figures, and how the rookie
-      classes, scouting and unsigned pool behave.
+      Many seasons in a row with all 128 teams and their GMs. Each offseason
+      follows the design: promotion and relegation, retirements, a rookie
+      class scouted by every team, GM cuts, cut players deciding, signing
+      rounds (with call-ups), development. Each season adds in-season growth,
+      emulated stat lines and standings. Prints each tier's level over time,
+      careers, transactions, and how GMs' traits relate to their results.
 
-The first offseason uses the real 2032 and 2033 stat lines; later seasons'
-stat lines come from season_stats.emulate_season.
+  Options: --set NAME=VALUE (a DevParams value), --gm NAME=VALUE (a GMParams
+  value), --no-call-ups (players move only when cut), --verbose.
 
-Stand-ins, to be replaced by the real steps as they're built (step 3):
-  - signings: openings go to the rookies and unsigned players with the best
-    consensus scouting report, as if every GM agreed with the consensus
-  - tiers are filled by true rating (best 256 in Tier 1, and so on), as if
-    every GM saw ratings perfectly
-  - nobody is cut, so the unsigned pool holds only rookies nobody signed
+The first offseason uses the real 2032 and 2033 stat lines and the real 2033
+promotions and relegations. Stand-ins for things the harness doesn't simulate:
   - the in-season weekly updates are approximated as +6 a season per player
+  - stat lines come from season_stats.emulate_season
+  - standings are team strength (average overall) plus noise, set so they
+    track strength as closely as 2033's did; the top 2 of Tiers 2-4 go up,
+    2 more through a playoff stand-in, the bottom 4 of Tiers 1-3 go down
 """
 import argparse
 import ast
@@ -35,9 +36,9 @@ import numpy as np
 
 from development import (ATTRS, TIERS, UNSIGNED, DevParams, drift_report,
                          existing_player_traits, offseason_change, overall)
-from retirement import RetireParams, decide
-from rookies import RookieParams, class_size, make_class
-from scouting import consensus, scout
+from retirement import decide
+from rookies import class_size, make_class
+from scouting import draw_hype
 from season_stats import emulate_season, load_history_lines
 
 START_YEAR = 2033
@@ -56,9 +57,7 @@ LEAGUE_2033 = (116, 153, 223, 320, 375, 414)
 # In-season growth in 2033: about +6 per player, spread 2.6
 IN_SEASON_MEAN, IN_SEASON_SD, IN_SEASON_ATTR_SD = 6.0, 2.6, 1.5
 
-SCOUTING_TEAMS = 16     # reports averaged for the consensus (128 in the real offseason)
-# Stand-in for GMs choosing rookies: weight on the current grade (the rest on upside)
-SIGN_CURRENT_WEIGHT = 0.6
+
 
 
 def load_end_of_2033(path='season_all_tiers.pkl'):
@@ -74,6 +73,7 @@ def load_end_of_2033(path='season_all_tiers.pkl'):
                     'pid': p.pid,
                     'entry': 2000 + int(p.pid[-2:]),
                     'tier': tier,
+                    'team': t.team_name,
                     'attrs': {'Aim': p.aimmax, 'Speed': p.speedmax,
                               'Throw': p.throwmax, 'Hands': p.handsmax}})
     return players
@@ -81,14 +81,6 @@ def load_end_of_2033(path='season_all_tiers.pkl'):
 
 def season_of(p, year):
     return year - p['entry'] + 1
-
-
-def assign_tiers(players):
-    """Stand-in for GMs: the best 256 by true rating in Tier 1, and so on."""
-    ranked = sorted(players, key=lambda p: -overall(p['attrs']))
-    assert len(ranked) == TIER_SIZE * len(TIERS), len(ranked)
-    for i, p in enumerate(ranked):
-        p['tier'] = TIERS[min(i // TIER_SIZE, len(TIERS) - 1)]
 
 
 def in_season(p, rng):
@@ -129,16 +121,72 @@ def check(params, seeds):
 
 # ---------------------------------------------------------------- run
 
-def relegated_2033():
-    import json
-    with open('history_app/data/history.json') as f:
-        return {s['team'] for s in json.load(f)['seasons']
-                if s['year'] == START_YEAR and s.get('relegated')}
+TEAM_SIZE = 8
+CALL_UPS = True       # teams may sign players from lower-tier teams (market.signing_rounds)
+TEAM_NOISE = 0.67     # standings noise, as a share of the tier's spread in team strength
+                      # (2033: team rating vs. points correlated 0.83 within a tier)
 
 
-def run(params, years, seeds, verbose):
+def load_teams(players, path='allteams2033.csv'):
+    """{name: team dict} for 2033, with rosters from the end-of-season players."""
+    import pandas as pd
+    df = pd.read_csv(path)
+    teams = {r.Team: {'name': r.Team, 'tier': r.Level, 'notoriety': float(r.Notoriety),
+                      'roster': []} for r in df.itertuples()}
+    for p in players:
+        teams[p['team']]['roster'].append(p)
+    return teams
+
+
+def team_since(pid, team, history):
+    """First season of the player's current unbroken stay with `team`, from
+    the stat lines (2031 on)."""
+    year = START_YEAR
+    while history.get(year - 1, {}).get(pid, {}).get('team') == team:
+        year -= 1
+    return year
+
+
+def real_2033_moves():
+    import player, team, match, tourney  # noqa: F401  (classes for unpickling)
+    from promotion import season_moves
+    with open('season_all_tiers.pkl', 'rb') as f:
+        data = pickle.load(f)
+    return season_moves(data, list(TIERS))
+
+
+def emulate_standings(teams, rng):
+    """{team name: next tier}: each tier's standings are team strength (mean
+    overall) plus noise; the top 2 go up, then 2 of the next 8 by a playoff
+    (strength plus more noise); the bottom 4 go down."""
+    moves = {}
+    for ti, tier in enumerate(TIERS):
+        tier_teams = [t for t in teams.values() if t['tier'] == tier]
+        strength = np.array([np.mean([overall(p['attrs']) for p in t['roster']]) for t in tier_teams])
+        score = strength + rng.normal(0, TEAM_NOISE * strength.std(), len(strength))
+        order = list(np.argsort(-score))
+        for t in tier_teams:
+            moves[t['name']] = tier
+        if ti > 0:
+            up = order[:2]
+            playoff = sorted(order[2:10], key=lambda i: -(strength[i] + rng.normal(0, strength.std())))[:2]
+            for i in up + playoff:
+                moves[tier_teams[i]['name']] = TIERS[ti - 1]
+        if ti < len(TIERS) - 1:
+            for i in order[-4:]:
+                moves[tier_teams[i]['name']] = TIERS[ti + 1]
+    return moves
+
+
+def run(params, years, seeds, verbose, gm_params=None):
+    from gm import GMParams, build_features, choose_cuts, make_gm, value_matrix
+    from market import leaves_after_cut, signing_rounds
+    from rookies import make_rookie
+    from scouting import scout_grades
+
+    gm_params = gm_params or GMParams()
     history = load_history_lines()
-    relegated_teams = relegated_2033()
+    tier_idx = {t: i for i, t in enumerate(TIERS)}
     summaries = []
     for seed in range(seeds):
         rng = np.random.default_rng(seed)
@@ -146,99 +194,225 @@ def run(params, years, seeds, verbose):
         for p in players:
             p['traits'] = existing_player_traits(p['attrs'], season_of(p, START_YEAR + 1), rng, params)
             p['unsigned_years'] = 0
-            p['relegated'] = history[START_YEAR][p['pid']]['team'] in relegated_teams
+            p['team_since'] = team_since(p['pid'], p['team'], history)
+            p['hype'] = draw_hype(rng)      # for scouting, if they have no stats
+            p['background'] = p['traits']['background']
+        teams = load_teams(players)
+        team_list = list(teams.values())            # fixed order: rows of the value matrix
+        for t in team_list:
+            t['gm'] = make_gm(t['name'], START_YEAR + 1, rng, gm_params)
+        gms = [t['gm'] for t in team_list]
+        skills = [g.traits['scouting'] for g in gms]
+        lines_by_year = {y: dict(history[y]) for y in history}
         taken = {p['pid'] for p in players}
-        lines, prev_lines = history[START_YEAR], history[START_YEAR - 1]
-        pool = []                          # unsigned players
-        team_skill = rng.uniform(0, 1, SCOUTING_TEAMS)
+        moves = real_2033_moves()
+        pool = []
         retired_careers = []
-        cohort_peak = defaultdict(list)    # entry year -> peak overall
+        cohort_peak = defaultdict(list)
         peak = {p['pid']: overall(p['attrs']) for p in players}
+        strength_pct = defaultdict(list)            # team -> league-wide strength percentile by year
+        aging_seen = defaultdict(list)              # career season -> change over the year
+        pick_quality = defaultdict(list)            # team index -> signings vs. same-tier average
+        for p in players:
+            p['last_end'] = overall(p['attrs'])
+        start_pct = league_strength_pct(teams)
         rows = []
 
         for year in range(START_YEAR + 1, START_YEAR + 1 + years):
-            # 2. Retirements: active players from their stat lines, unsigned
-            #    players from age and years without a team
-            stay, gave_up = [], 0
-            for p in players + pool:
-                retires, _, _ = decide(rng, season_of(p, year - 1), lines.get(p['pid']),
-                                       prev_lines.get(p['pid']), relegated=p.get('relegated', False),
+            # 1. Promotion and relegation
+            relegated = {n for n, t in teams.items() if tier_idx[moves[n]] > tier_idx[t['tier']]}
+            for n, t in teams.items():
+                t['tier'] = moves[n]
+
+            # 2. Retirements
+            n_retired = gave_up = 0
+            for t in team_list:
+                keep = []
+                for p in t['roster']:
+                    retires, _, _ = decide(rng, season_of(p, year - 1), lines_by_year.get(year - 1, {}).get(p['pid']),
+                                           lines_by_year.get(year - 2, {}).get(p['pid']),
+                                           relegated=t['name'] in relegated)
+                    if retires:
+                        n_retired += 1
+                        retired_careers.append(season_of(p, year - 1))
+                        if p['entry'] > START_YEAR:
+                            cohort_peak[p['entry']].append(peak[p['pid']])
+                    else:
+                        keep.append(p)
+                t['roster'] = keep
+            stay = []
+            for p in pool:
+                retires, _, _ = decide(rng, season_of(p, year - 1), None, None,
                                        unsigned_years=p['unsigned_years'])
                 if retires:
-                    if p['unsigned_years']:
-                        gave_up += 1
-                    else:
-                        retired_careers.append(season_of(p, year - 1))
+                    gave_up += 1
                     if p['entry'] > START_YEAR:
                         cohort_peak[p['entry']].append(peak[p['pid']])
                 else:
                     stay.append(p)
-            players = [p for p in stay if not p['unsigned_years']]
-            pool = [p for p in stay if p['unsigned_years']]
-            openings = TIER_SIZE * len(TIERS) - len(players)
-            n_retired = openings
+            pool = stay
 
-            # 3. Rookie class, scouted by every team; unsigned players re-scouted
+            # 3. Rookie class
             rookies = make_class(year, class_size(n_retired, len(pool)), rng, taken, dev=params)
             for r in rookies:
                 peak[r['pid']] = overall(r['attrs'])
-            candidates = rookies + pool
-            for c in candidates:
-                reports = [scout(c, t, team_skill[t], rng, years=year - c['entry'], dev=params)
-                           for t in range(SCOUTING_TEAMS)]
-                c['report'] = consensus(reports, c['background'])
 
-            # 6. Signings (stand-in): best consensus reports fill the openings
-            candidates.sort(key=lambda c: -(SIGN_CURRENT_WEIGHT * c['report']['current']
-                                            + (1 - SIGN_CURRENT_WEIGHT) * c['report']['upside']))
-            signed, pool = candidates[:openings], candidates[openings:]
-            from_pool = sum(1 for c in signed if c['unsigned_years'])
-            for c in signed:
-                c['unsigned_years'] = 0
-            for c in pool:
-                c['unsigned_years'] += 1
-            players += signed
+            # Every GM values every player
+            rostered = [p for t in team_list for p in t['roster']]
+            everyone = rostered + pool + rookies
+            index = {p['pid']: i for i, p in enumerate(everyone)}
+            feats = build_features(everyone, year, lines_by_year)
+            no_stats = [i for i in range(len(everyone)) if not feats['has_stats'][i]]
+            rc = np.full((len(gms), len(everyone)), np.nan)
+            ru = np.full((len(gms), len(everyone)), np.nan)
+            if no_stats:
+                c, u = scout_grades([everyone[i] for i in no_stats], skills, rng, year, dev=params)
+                rc[:, no_stats], ru[:, no_stats] = c, u
+            V = value_matrix(gms, feats, rc, ru, gm_params, dev=params, rng=rng)['value']
 
-            # 7. Development (tiers by true rating stand in for GMs)
-            assign_tiers(players)
-            changes = []
-            for p in players + pool:
-                season = season_of(p, year)
-                if season > 1:   # rookies arrive with their entry ratings
-                    tier = p['tier'] if not p['unsigned_years'] else UNSIGNED
-                    p['attrs'], detail = offseason_change(p['attrs'], p['traits'], season, tier, rng, params)
-                    changes.append(detail['change'])
+            # 4. Cuts. Each GM knows who is available: rookies, the unsigned
+            #    pool and (with call-ups) players on lower-tier teams
+            known = [index[p['pid']] for p in pool + rookies]
+            lower = {ti: [index[p['pid']] for t in team_list if tier_idx[t['tier']] > ti
+                          for p in t['roster']] if CALL_UPS else [] for ti in range(len(TIERS))}
+            cut_by, cut_players, cuts_per_team = {}, [], []
+            for ti, t in enumerate(team_list):
+                ri = [index[p['pid']] for p in t['roster']]
+                tenure = [year - p['team_since'] for p in t['roster']]
+                cuts = choose_cuts(t['gm'], tier_idx[t['tier']], V[ti, ri], tenure,
+                                   V[ti, known + lower[tier_idx[t['tier']]]],
+                                   TEAM_SIZE - len(t['roster']), gm_params)
+                gone = {i for i, _ in cuts}
+                cuts_per_team.append(len(cuts))
+                for i in gone:
+                    p = t['roster'][i]
+                    cut_by[index[p['pid']]] = {ti}
+                    cut_players.append(p)
+                t['roster'] = [p for i, p in enumerate(t['roster']) if i not in gone]
+
+            # 5. Cut players: leave, or look for a team
+            cut_left = 0
+            free_agents = []
+            for p in cut_players:
+                if leaves_after_cut(season_of(p, year - 1), rng):
+                    cut_left += 1
+                    retired_careers.append(season_of(p, year - 1))
+                    if p['entry'] > START_YEAR:
+                        cohort_peak[p['entry']].append(peak[p['pid']])
+                    del cut_by[index[p['pid']]]
+                else:
+                    free_agents.append(p)
+
+            # 6. Signing rounds
+            available = [index[p['pid']] for p in pool + rookies + free_agents]
+            infos = [{'name': t['name'], 'tier_idx': tier_idx[t['tier']], 'notoriety': t['notoriety']}
+                     for t in team_list]
+            openings = [TEAM_SIZE - len(t['roster']) for t in team_list]
+            roster_of = {index[p['pid']]: ti for ti, t in enumerate(team_list) for p in t['roster']}
+            signings, n_rounds = signing_rounds(infos, openings, V, available, cut_by, rng,
+                                                roster_of if CALL_UPS else None)
+            kinds = defaultdict(int)
+            rookie_tiers = defaultdict(int)
+            signed = set()
+            for _, ti, pi, from_ti in signings:
+                p = everyone[pi]
+                if from_ti is not None:
+                    team_list[from_ti]['roster'].remove(p)
+                kind = ('call-up' if from_ti is not None else 'rookie' if p['entry'] == year else
+                        'cut this year' if pi in cut_by else 'unsigned pool')
+                kinds[kind] += 1
+                if kind == 'rookie':
+                    rookie_tiers[team_list[ti]['tier']] += 1
+                p['team_since'] = year
+                p['unsigned_years'] = 0
+                team_list[ti]['roster'].append(p)
+                signed.add(pi)
+            walk_ons = 0
+            for t in team_list:
+                while len(t['roster']) < TEAM_SIZE:
+                    w = make_rookie(year, rng, taken, dev=params)
+                    w['team_since'] = year
+                    peak[w['pid']] = overall(w['attrs'])
+                    t['roster'].append(w)
+                    walk_ons += 1
+            pool = [everyone[i] for i in available if i not in signed]
             for p in pool:
+                p['unsigned_years'] += 1
                 p['tier'] = None
+            unsigned_rookies = [p for p in pool if p['entry'] == year]
 
-            # The season: in-season growth, stat lines, tiers re-sorted
-            for p in players:
-                p['relegated'] = False
+            # 7. Development
+            changes = []
+            for t in team_list:
+                for p in t['roster']:
+                    p['tier'] = t['tier']
+                    p['team'] = t['name']
+            for p in [p for t in team_list for p in t['roster']] + pool:
+                season = season_of(p, year)
+                if season > 1:
+                    p['attrs'], detail = offseason_change(p['attrs'], p['traits'], season,
+                                                          p['tier'], rng, params)
+                    changes.append(detail['change'])
+
+            # The season
+            rostered = [p for t in team_list for p in t['roster']]
+            for p in rostered:
+                p['before'] = p.get('last_end')
                 in_season(p, rng)
+                p['last_end'] = overall(p['attrs'])
+                if p['before'] is not None:
+                    aging_seen[season_of(p, year)].append(p['last_end'] - p['before'])
                 peak[p['pid']] = max(peak[p['pid']], overall(p['attrs']))
-            prev_lines, lines = lines, emulate_season(players, year, rng)
-            assign_tiers(players)
+            lines_by_year[year] = emulate_season(rostered, year, rng)
+
+            # Decision quality: each signing's true rating at the end of the
+            # season it played for its new team, against the average signing
+            # by teams in the same tier this offseason
+            by_tier_signed = defaultdict(list)
+            for _, ti, pi, _ in signings:
+                by_tier_signed[tier_idx[team_list[ti]['tier']]].append(overall(everyone[pi]['attrs']))
+            for _, ti, pi, _ in signings:
+                mean = np.mean(by_tier_signed[tier_idx[team_list[ti]['tier']]])
+                pick_quality[ti].append(overall(everyone[pi]['attrs']) - mean)
+            moves = emulate_standings(teams, rng)
+            for name, pct in league_strength_pct(teams).items():
+                strength_pct[name].append(pct)
+
+            # Accuracy: each GM's values vs. the truth, over everyone they valued
+            truth = np.array([overall(p['attrs']) for p in everyone])
+            accuracy = np.array([np.corrcoef(V[g], truth)[0, 1] for g in range(len(gms))])
 
             by_tier = defaultdict(list)
-            for p in players:
+            for p in rostered:
                 by_tier[p['tier']].append(overall(p['attrs']))
-            age = {t: np.mean([season_of(p, year) for p in players if p['tier'] == t]) for t in TIERS}
-            league = np.percentile([overall(p['attrs']) for p in players], LEAGUE_PCTS)
-            signed_rookies = [c for c in signed if c['entry'] == year]
-            unsigned_rookies = [c for c in rookies if c['unsigned_years']]
-            rows.append({'year': year, 'drift': drift_report(by_tier), 'age': age, 'league': league,
-                         'retired': n_retired, 'gave_up': gave_up, 'class': len(rookies),
-                         'pool': len(pool), 'from_pool': from_pool,
-                         'signed_entry': np.mean([overall(c['attrs']) for c in signed_rookies]),
-                         'signed_ceiling': np.mean([overall(c['traits']['ceiling']) for c in signed_rookies]),
-                         'unsigned_ceiling': np.mean([overall(c['traits']['ceiling']) for c in unsigned_rookies])
-                         if unsigned_rookies else np.nan,
-                         'change_sd': np.std(changes)})
+            t1_median = np.median(by_tier['Tier 1'])
+            age = {t: np.mean([season_of(p, year) for p in rostered if p['tier'] == t]) for t in TIERS}
+            league = np.percentile([overall(p['attrs']) for p in rostered], LEAGUE_PCTS)
+            signed_rookies = [everyone[pi] for _, _, pi, f in signings if everyone[pi]['entry'] == year and f is None]
+            rows.append({
+                'year': year, 'drift': drift_report(by_tier), 'age': age, 'league': league,
+                'retired': n_retired, 'gave_up': gave_up, 'class': len(rookies),
+                'pool': len(pool), 'cuts': sum(cuts_per_team),
+                'cut_hist': [cuts_per_team.count(k) for k in (1, 2, 3)],
+                'cut_left': cut_left, 'signings': len(signings), 'rounds': n_rounds,
+                'kinds': dict(kinds), 'rookie_tiers': dict(rookie_tiers), 'walk_ons': walk_ons,
+                'from_pool': kinds['unsigned pool'],
+                'signed_entry': np.mean([overall(p['attrs']) for p in signed_rookies]) if signed_rookies else np.nan,
+                'signed_ceiling': np.mean([overall(p['traits']['ceiling']) for p in signed_rookies]) if signed_rookies else np.nan,
+                'unsigned_ceiling': np.mean([overall(p['traits']['ceiling']) for p in unsigned_rookies])
+                if unsigned_rookies else np.nan,
+                'overlap': np.mean(np.array(by_tier['Tier 2']) > t1_median),
+                'accuracy': accuracy, 'change_sd': np.std(changes)})
 
-        for p in players:   # still active: count the peak so far
-            if p['entry'] > START_YEAR:
-                cohort_peak[p['entry']].append(peak[p['pid']])
-        summaries.append({'rows': rows, 'careers': retired_careers, 'cohort_peak': cohort_peak})
+        for t in team_list:
+            for p in t['roster']:
+                if p['entry'] > START_YEAR:
+                    cohort_peak[p['entry']].append(peak[p['pid']])
+        gm_rows = [{**t['gm'].traits, 'gain': np.mean(strength_pct[t['name']][years // 2:]) - start_pct[t['name']],
+                    'picks': np.mean(pick_quality[ti])}
+                   for ti, t in enumerate(team_list)]
+        summaries.append({'rows': rows, 'careers': retired_careers, 'cohort_peak': cohort_peak,
+                          'gm_rows': gm_rows, 'aging': aging_seen})
 
         if verbose or seed == 0:
             print_run(seed, rows)
@@ -246,21 +420,29 @@ def run(params, years, seeds, verbose):
     print_summary(summaries, years)
 
 
+def league_strength_pct(teams):
+    """{team: percentile (0-1) of its strength among all 128 teams}."""
+    strength = {n: np.mean([overall(p['attrs']) for p in t['roster']]) for n, t in teams.items()}
+    order = sorted(strength, key=strength.get)
+    return {n: (i + 0.5) / len(order) for i, n in enumerate(order)}
+
+
 def print_run(seed, rows):
     print(f'\nSeed {seed}: end-of-season overall rating by tier (mean / spread), '
           f'targets T1 366/33  T2 272/34  T3 189/25  T4 123/22')
     print(f'{"Year":>5} ' + ' '.join(f'{t:>13}' for t in TIERS)
-          + f' {"retired":>8} {"class":>6} {"pool":>5} {"T1 age":>7} {"T4 age":>7}')
+          + f' {"retired":>8} {"class":>6} {"cuts":>5} {"pool":>5} {"walk-on":>8} {"T1 age":>7} {"T4 age":>7}')
     for r in rows:
         cells = ' '.join(f'{d["mean"]:>7.0f} / {d["sd"]:>3.0f}' + ('*' if d['flag'] else ' ')
                          for d in r['drift'])
-        print(f'{r["year"]:>5} {cells} {r["retired"]:>8} {r["class"]:>6} {r["pool"]:>5}'
-              f' {r["age"]["Tier 1"]:>7.1f} {r["age"]["Tier 4"]:>7.1f}')
+        print(f'{r["year"]:>5} {cells} {r["retired"]:>8} {r["class"]:>6} {r["cuts"]:>5} {r["pool"]:>5}'
+              f' {r["walk_ons"]:>8} {r["age"]["Tier 1"]:>7.1f} {r["age"]["Tier 4"]:>7.1f}')
     print('  * more than 10 off the target mean or spread')
 
 
 def print_summary(summaries, years):
     last = [s['rows'][-1] for s in summaries]
+    rows = [r for s in summaries for r in s['rows']]
     print(f'\nAfter {years} seasons, averaged over {len(summaries)} seeds:')
     for i, tier in enumerate(TIERS):
         mean = np.mean([r['drift'][i]['mean'] for r in last])
@@ -272,27 +454,67 @@ def print_summary(summaries, years):
     league = np.mean([r['league'] for r in last], axis=0)
     print('  Whole league by percentile (2033 in brackets): ' + ', '.join(
         f'{p}%: {v:.0f} ({t})' for p, v, t in zip(LEAGUE_PCTS, league, LEAGUE_2033)))
+    print(f'  Tier 2 players better than the Tier 1 median: {np.mean([r["overlap"] for r in rows]):.0%}')
+
     careers = np.concatenate([s['careers'] for s in summaries])
-    retired = np.mean([r['retired'] for s in summaries for r in s['rows']])
-    print(f'  Retirements a year: {retired:.0f}; career length of retirees: '
-          f'median {np.median(careers):.0f}, mean {careers.mean():.1f} seasons')
-    rows = [r for s in summaries for r in s['rows']]
+    print(f'\n  Retirements a year: {np.mean([r["retired"] for r in rows]):.0f}; cut players who left: '
+          f'{np.mean([r["cut_left"] for r in rows]):.0f}; unsigned who gave up: '
+          f'{np.mean([r["gave_up"] for r in rows]):.0f}')
+    print(f'  Career length of players leaving: median {np.median(careers):.0f}, mean {careers.mean():.1f} seasons')
+    hist = np.mean([r['cut_hist'] for r in rows], axis=0)
+    print(f'  Cuts a year: {np.mean([r["cuts"] for r in rows]):.0f} '
+          f'(teams cutting 1 / 2 / 3: {hist[0]:.0f} / {hist[1]:.0f} / {hist[2]:.0f})')
+    kinds = defaultdict(float)
+    for r in rows:
+        for k, v in r['kinds'].items():
+            kinds[k] += v / len(rows)
+    print(f'  Signings a year: {np.mean([r["signings"] for r in rows]):.0f} in about '
+          f'{np.mean([r["rounds"] for r in rows]):.0f} rounds: '
+          + ', '.join(f'{k} {v:.0f}' for k, v in sorted(kinds.items(), key=lambda kv: -kv[1])))
+    rt = defaultdict(float)
+    for r in rows:
+        for k, v in r['rookie_tiers'].items():
+            rt[k] += v / len(rows)
+    print('  Rookies signed by tier: ' + ', '.join(f'{t} {rt[t]:.1f}' for t in TIERS))
+    print(f'  Walk-ons needed: {sum(r["walk_ons"] for r in rows)} in {len(rows)} offseasons')
     print(f'  Rookie class: {np.mean([r["class"] for r in rows]):.0f} a year; unsigned pool '
           f'{np.mean([r["pool"] for r in rows]):.0f} on average (range {min(r["pool"] for r in rows)}-'
-          f'{max(r["pool"] for r in rows)}); {np.mean([r["from_pool"] for r in rows]):.1f} a year signed '
-          f'from the pool, {np.mean([r["gave_up"] for r in rows]):.1f} gave up')
+          f'{max(r["pool"] for r in rows)})')
     print(f'  Signed rookies: entry overall {np.nanmean([r["signed_entry"] for r in rows]):.0f} '
-          f'(2033 rookies: 134)')
-    print(f'  Ceiling of signed rookies {np.nanmean([r["signed_ceiling"] for r in rows]):.0f}, '
-          f'of unsigned rookies {np.nanmean([r["unsigned_ceiling"] for r in rows]):.0f}')
-    # Peak rating of rookie classes that have had at least 10 seasons
+          f'(2033 rookies: 134); ceiling {np.nanmean([r["signed_ceiling"] for r in rows]):.0f}, '
+          f'unsigned rookies\' ceiling {np.nanmean([r["unsigned_ceiling"] for r in rows]):.0f}')
     final_year = summaries[0]['rows'][-1]['year']
     peaks = np.concatenate([v for s in summaries for y, v in s['cohort_peak'].items()
-                            if final_year - y >= 9])
+                            if final_year - y >= 9] or [np.array([])])
     if len(peaks):
         q = np.percentile(peaks, [50, 75, 90, 98])
-        print(f'  Peak overall of new rookies (classes with 10+ seasons): '
+        print(f'  Peak overall of rookies who entered (classes with 10+ seasons): '
               f'median {q[0]:.0f}, 75% {q[1]:.0f}, 90% {q[2]:.0f}, 98% {q[3]:.0f}')
+
+    from gm import public_aging
+    seen = defaultdict(list)
+    for s in summaries:
+        for k, v in s['aging'].items():
+            seen[min(k, 17)] += v
+    print('\n  Change over a year by career season, actual (GMs\' shared belief): ' + ', '.join(
+        f'{k}{"+" if k == 17 else ""}: {np.mean(v):+.0f} ({public_aging(k):+d})'
+        for k, v in sorted(seen.items()) if k >= 2))
+    acc = np.concatenate([r['accuracy'][None] for r in rows])      # (years, GMs)
+    print(f'\n  GM accuracy (correlation of their values with true ratings): '
+          f'{acc.mean():.2f} on average')
+    gm = [g for s in summaries for g in s['gm_rows']]
+    gain = np.array([g['gain'] for g in gm])
+    print('  Team strength gain (league percentile, second half vs. 2033) by GM trait, as correlations:')
+    from gm import TRAITS
+    print('    ' + ', '.join(f'{t} {np.corrcoef([g[t] for g in gm], gain)[0, 1]:+.2f}' for t in TRAITS))
+    picks = np.array([g['picks'] for g in gm])
+    print('  Signing quality (true rating vs. same-tier signings) by GM trait, as correlations:')
+    print('    ' + ', '.join(f'{t} {np.corrcoef([g[t] for g in gm], picks)[0, 1]:+.2f}' for t in TRAITS))
+    sk = np.array([g['skill'] for g in gm])
+    print(f'    signings by the most skilled quarter: {picks[sk >= np.quantile(sk, .75)].mean():+.1f} rating points, '
+          f'least skilled quarter: {picks[sk <= np.quantile(sk, .25)].mean():+.1f}')
+    print(f'    most skilled quarter of GMs: {gain[sk >= np.quantile(sk, .75)].mean():+.2f}, '
+          f'least skilled quarter: {gain[sk <= np.quantile(sk, .25)].mean():+.2f}')
 
 
 def main():
@@ -302,18 +524,30 @@ def main():
     ap.add_argument('--seeds', type=int, default=3)
     ap.add_argument('--set', action='append', default=[], metavar='NAME=VALUE',
                     help='override a DevParams value, e.g. --set shared_noise=9')
+    ap.add_argument('--gm', action='append', default=[], metavar='NAME=VALUE',
+                    help='override a GMParams value, e.g. --gm k_games=150')
+    ap.add_argument('--no-call-ups', action='store_true', help='players move only when cut')
     ap.add_argument('--verbose', action='store_true', help='print every seed, not just the first')
     args = ap.parse_args()
+    global CALL_UPS
+    CALL_UPS = not args.no_call_ups
     params = DevParams()
     for item in args.set:
         name, value = item.split('=', 1)
         if not hasattr(params, name):
             ap.error(f'no DevParams value named {name}')
         setattr(params, name, ast.literal_eval(value))
+    from gm import GMParams
+    gm_params = GMParams()
+    for item in args.gm:
+        name, value = item.split('=', 1)
+        if not hasattr(gm_params, name):
+            ap.error(f'no GMParams value named {name}')
+        setattr(gm_params, name, ast.literal_eval(value))
     if args.mode == 'check':
         check(params, args.seeds)
     else:
-        run(params, args.years, args.seeds, args.verbose)
+        run(params, args.years, args.seeds, args.verbose, gm_params)
 
 
 if __name__ == '__main__':
