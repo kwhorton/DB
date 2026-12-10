@@ -1,6 +1,7 @@
 # Offseason Design: Player Development and Roster Moves
 
-Status: **design, not yet built**. This is the reference for moving from one
+Status: **step 1 (development) built**: `development.py`, tested with
+`offseason_harness.py`. Steps 2–6 are still designs. This is the reference for moving from one
 season to the next, starting with 2033 → 2034.
 
 Every number marked *(start)* is a starting value to be tuned in the test
@@ -97,13 +98,17 @@ in their 2nd season.
 | `peak_shift` | Early bloomer (−) or late bloomer (+), in seasons | N(0, 1.2), clipped to ±3 |
 | `background` | High school or college (this one is visible) | About 60% HS, 40% college |
 
-Overall ceiling targets *(start)*: 50% of players ≤ 250, 75% ≤ 320,
-90% ≤ 380, 98% ≤ 440. Most players top out at Tier 3 or Tier 4 quality.
+Overall ceiling for rookies *(tuned)*: 10% ≤ 105, 25% ≤ 175, 50% ≤ 290,
+75% ≤ 385, 90% ≤ 405, 98% ≤ 425, highest 440. A ceiling can sit up to 30
+below a rookie's entry rating; those players never grow much. Players settle
+about 15–20 above their ceiling, because in-season gains keep pushing them up
+(see "growth" below).
 
 **Assigning traits to existing players.** Players already in the league get
-traits once, when this is first run. Ceiling = current rating plus the growth
-expected from their age, plus noise; for veterans past their peak, the ceiling
-is about their current rating. `peak_shift` is drawn at random. This is stored,
+traits once, when this is first run. A player still in their growth years gets
+a ceiling drawn from the rookie ceiling distribution above their current
+rating. A player whose growth years are over gets their current ratings as
+their ceiling. `peak_shift` is drawn at random. This is stored,
 so it never changes.
 
 ### 3.3 Offseason change for one attribute
@@ -113,7 +118,8 @@ rating.
 
 ```
 change = growth + decline + tier_bonus + shared_noise + attr_noise + shock
-growth       = rate(e) × max(0, ceiling[attr] − r)
+growth       = rate(e) × (ceiling[attr] − r)        below the ceiling
+             = 0.3 × (ceiling[attr] − r)            above it (negative)
 decline      = −aging[attr](e)
 tier_bonus   = by the tier of the team the player will play for next season
 shared_noise = one draw per player, used by all four attributes
@@ -121,8 +127,16 @@ attr_noise   = one draw per attribute
 shock        = a rare breakout or collapse, shared by all four attributes
 ```
 
-**Growth rate `rate(e)`** *(start)*: 0.30, 0.25, 0.22, 0.18, 0.14, 0.10, 0.07,
-0.04 for e = 2 … 9, then 0 from e = 10.
+The ceiling is a level a player settles around, not a hard cap. Above it, a
+player loses 30% of the excess each offseason. Without that, the +6 in-season
+gains would keep adding up for veterans and Tier 1 would run away (the first
+harness run reached 583).
+
+**Growth rate `rate(e)`** *(tuned)*: 0.14, 0.16 for e = 0, 1 (late bloomers
+start slowly), then 0.18, 0.18, 0.17, 0.15, 0.13, 0.11, 0.09, 0.07, 0.05, 0.03
+for e = 2 … 11, and 0 from e = 12. Lower rates spread over more seasons keep
+the first jumps near last year's (about +25 rather than +40) while players
+keep growing into their 9th season or so.
 
 **Attribute aging** *(start)*. This is the drop per offseason once a player is
 past onset. It grows by about 1.5 points each later season.
@@ -140,11 +154,15 @@ Fast players fade first. Aim and Hands, the veteran skills, last longest.
 the tier the player will play in next season, because they train with that
 team. That means a call-up helps a player develop.
 
-**Noise** *(start)*: shared N(0, 12), each attribute N(0, 4). The overall
-spread should come out near ±14. Tune it in the harness.
+**Noise** *(tuned)*: shared N(0, 9), each attribute N(0, 3).
 
-**Shocks** *(start)*: 4% chance of a breakout (+25 to +40), 4% chance of a
+**Shocks** *(tuned)*: 2.5% chance of a breakout (+25 to +40), 2.5% chance of a
 collapse (−20 to −35).
+
+The yearly change has a spread of about ±11–13 for veterans. For young players
+it's about ±16–18, because different ceilings show up as different growth.
+That extra spread among young players is what separates future Tier 1 players
+from their classmates.
 
 **Floor**: no attribute below 75.
 
@@ -152,7 +170,38 @@ Development runs after signings (section 4). GMs always decide on last
 season's stats, so a new signing can turn out to have peaked, or a cut player
 can take off.
 
-### 3.4 League drift report
+### 3.4 Harness results for step 1
+
+Run with `python offseason_harness.py run --seeds 6`. Until GMs exist, the
+harness fills tiers by true rating (the best 256 in Tier 1, and so on);
+retirement uses section 5.1's chances; each year's retirees are replaced by a
+rookie class.
+
+After 20 seasons, averaged over 6 seeds:
+
+| | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
+|---|---|---|---|---|
+| Mean (2033) | 362 (366) | 263 (272) | 185 (189) | 127 (123) |
+| Spread (2033) | 37 (33) | 25 (34) | 20 (25) | 18 (22) |
+
+| Whole league percentile | 10% | 25% | 50% | 75% | 90% | 98% |
+|---|---|---|---|---|---|---|
+| After 20 seasons | 124 | 154 | 222 | 307 | 369 | 421 |
+| 2033 | 116 | 153 | 223 | 320 | 375 | 414 |
+
+- Year by year, tiers stay within about 10 of their targets, with a dip in the
+  late 2030s as today's older Tier 1 players retire.
+- About 81 retirements a year; median career 14 seasons.
+- Rookies' peak overall: median 288, top 10% 408, top 2% 447.
+- Tiers 2 and 3 come out narrower than today because perfect sorting makes
+  each tier a clean band. Real tiers overlap, which should return once GMs
+  build rosters.
+
+`python offseason_harness.py check` compares one offseason with the real
+2032 → 2033 one. Values can be tried without editing code, for example
+`--set shared_noise=10`.
+
+### 3.5 League drift report
 
 After development, compare each tier's mean and standard deviation with the
 targets in section 2. Show any tier more than 10 points off. This is a report
