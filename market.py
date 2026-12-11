@@ -11,7 +11,9 @@ offseason. Players still available at the end stay unsigned.
 Call-ups: a team may also offer a spot to a player on a team in a lower tier.
 The player always accepts (players prefer higher tiers), and their old team
 gets an opening, so talent moves up the tiers and openings cascade down to the
-rookies and the unsigned pool. A contract doesn't block a call-up: a move up is
+rookies and the unsigned pool. A team can only call up players who played in a
+lower tier than its own last season: a team just relegated keeps its players
+for a season instead of losing them to the tier it left. A contract doesn't block a call-up: a move up is
 one the player agrees to (contracts.py).
 """
 from dataclasses import dataclass
@@ -36,7 +38,7 @@ def leaves_after_cut(season, rng, params=MarketParams()):
     return rng.random() < chance
 
 
-def signing_rounds(teams, openings, values, available, cut_by, rng, roster_of=None):
+def signing_rounds(teams, openings, values, available, cut_by, rng, roster_of=None, last_tier=None):
     """Fill openings.
     teams: [{'name', 'tier_idx', 'notoriety'}] in GM order (rows of values)
     openings: [int] per team
@@ -48,6 +50,10 @@ def signing_rounds(teams, openings, values, available, cut_by, rng, roster_of=No
         also call up a player from a team in a LOWER tier; the player always
         accepts, since it moves them up, and their old team gets an opening.
         None turns call-ups off.
+    last_tier: {player index: tier index the player played in last season}.
+        If given, a team may call up only players who played in a lower tier
+        than its own last season, so a team just relegated keeps its players
+        for a season: the tier it left can't call them up.
 
     Offers are held: each round, every team with an open spot offers it to its
     best remaining target. A player holds the best offer they have (higher
@@ -70,13 +76,16 @@ def signing_rounds(teams, openings, values, available, cut_by, rng, roster_of=No
     owner = np.full(n_players, -1)                      # team index, for rostered players
     for pi, ti in (roster_of or {}).items():
         owner[pi] = ti
+    played = np.full(n_players, 99)                     # last season's tier index (99: no limit)
+    for pi, t in (last_tier or {}).items():
+        played[pi] = t
     tie = rng.random((len(teams), n_players))           # each player's coin flips between teams
     signings, rnd = [], 0
 
     for tier in sorted(set(tier_of_team)):
         tier_teams = [ti for ti in range(len(teams)) if tier_of_team[ti] == tier]
         owner_tier = np.where(owner >= 0, tier_of_team[np.clip(owner, 0, None)], -1)
-        eligible = free | ((owner >= 0) & (owner_tier > tier))
+        eligible = free | ((owner >= 0) & (owner_tier > tier) & (played > tier))
         targets, pointer = {}, {}
         for ti in tier_teams:
             cand = np.flatnonzero(eligible)
