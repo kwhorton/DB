@@ -502,32 +502,40 @@ Within 3 simulated seasons Tier 4 averaged 191 and Tier 1 316, with spreads of
 stay sorted: about 1% of Tier 2 players are better than the Tier 1 median.
 A contract (section 11.1) does not block a call-up: a move up is one the player agrees to.
 
-**Relegated teams keep their players for a season.** A team can only call up
-players who played in a lower tier than its own *last season*. Under the
-first version, any player on a lower-tier team could be called up, and that
-gutted relegated teams. Their players were suddenly on a lower-tier team, so
-the tier they had just left took the best of them. In the first 2034 run, the
-12 relegated teams lost 65 of the 179 call-ups and started near the bottom of
-their new tier: Grand Rapids went from 357 to 217, last in Tier 2.
+**Relegated teams keep most of their players for a season.** A team can call
+up any player who played in a lower tier than its own *last season*. It can
+also call up players from a team relegated out of its tier, but the tier above
+can take at most two players from each relegated team
+(`RELEGATED_CALL_UPS = 2` in `offseason.py`).
 
-Now a relegated team's players can't be called up by the tier above for one
-offseason. Its own GM can still cut them. A year later they're fair game,
-unless the team has bounced straight back.
+Under the first version, any player on a lower-tier team could be called up,
+and that gutted relegated teams. Their players were suddenly on a lower-tier
+team, so the tier they had just left took the best of them. In the first 2034
+run, the 12 relegated teams lost 65 of the 179 call-ups and started near the
+bottom of their new tier: Grand Rapids went from 357 to 217, last in Tier 2.
+The second run protected relegated teams completely, and they all started in
+the top 4. The cap of two sits between these: a relegated team loses a couple
+of its best players, as a real one would, but usually still starts near the
+top. A tier two levels up is not limited: the player played in a lower tier
+than that team last season. Its own GM can still cut its players. A year
+later they're fair game, unless the team has bounced straight back.
 
 The harness measures where relegated teams start in their new tier, over 20
-seasons and 4 seeds (`--any-call-ups` restores the old rule):
+seasons and 4 seeds (`--any-call-ups` restores the old rule,
+`--relegated-call-ups N` sets the cap, and 0 protects relegated teams fully):
 
-| | Any call-ups (old) | Last-season tier (now) |
-|---|---|---|
-| Relegated teams' median rank in new tier | 21st | 3rd |
-| ... in the top 8 / bottom 8 | 19% / 38% | 90% / 1% |
-| Promoted teams' median rank | 29th | 25th |
-| Call-ups a year | 173 | 142 |
-| Tier means | 365 / 268 / 176 / 123 | 366 / 268 / 178 / 124 |
-| Tier spreads | 42 / 43 / 45 / 29 | 44 / 52 / 51 / 32 |
+| | Any call-ups (old) | Fully protected | Two from the tier above (now) |
+|---|---|---|---|
+| Relegated teams' median rank in new tier | 21st | 3rd | 5th |
+| ... in the top 8 / bottom 8 | 19% / 38% | 90% / 1% | 66% / 6% |
+| Promoted teams' median rank | 29th | 25th | 28th |
+| Call-ups a year | 173 | 142 | 157 |
+| Tier means | 365 / 268 / 176 / 123 | 366 / 268 / 178 / 124 | 362 / 257 / 169 / 122 |
+| Tier spreads | 42 / 43 / 45 / 29 | 44 / 52 / 51 / 32 | 46 / 51 / 45 / 28 |
 
 The spreads widen because a relegated team's stars spend a season in the
-lower tier. With contracts on, the results are the same.
+lower tier. With contracts on, the results are much the same (the cap of two
+gives a median of 6th, 61% in the top 8 and 7% in the bottom 8).
 
 ---
 
@@ -770,19 +778,21 @@ same on every visit.
 - 24 teams changed tier and 20 changed division.
 - 57 players retired.
 - The rookie class had 122 players (46 from college).
-- Teams made 149 cuts: 113 teams cut 1, 9 cut 2 and 6 cut 3. 22 cut players
+- Teams made 158 cuts: 108 teams cut 1, 10 cut 2 and 10 cut 3. 28 cut players
   left the league.
-- There were 354 signings over 255 rounds: 148 call-ups, 106 players cut this
-  year and 100 rookies.
-- No walk-ons were needed; 43 players are unsigned.
-- Starting tier means and spreads: 359 / 47, 261 / 46, 190 / 44, 148 / 33.
-- All 12 relegated teams start in the top 4 of their new tier. The promoted
-  teams start between 13th and 32nd.
+- There were 378 signings over 364 rounds: 163 call-ups, 113 players cut this
+  year and 102 rookies.
+- No walk-ons were needed; 37 players are unsigned.
+- Starting tier means and spreads: 361 / 44, 260 / 42, 189 / 41, 146 / 31.
+- Every relegated team lost two players to the tier above (one also lost a
+  player to the tier two levels up). Ten of the 12 start in the top 10 of
+  their new tier (eight in the top 5); the other two start 20th and 25th. The
+  promoted teams start between 15th and 32nd.
 
-This is the second run of the 2034 offseason, with the call-up rule from
-section 8. The first run (before that rule) had 158 cuts, 394 signings and
-179 call-ups, and its relegated teams started 19th to 32nd, except one in
-2nd.
+This is the third run of the 2034 offseason, with the call-up rule from
+section 8. The first run (before any rule) had 394 signings and 179 call-ups,
+and its relegated teams started 19th to 32nd, except one in 2nd. The second
+run protected relegated teams completely: they all started in the top 4.
 
 ---
 

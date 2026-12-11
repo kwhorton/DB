@@ -123,6 +123,7 @@ TEAM_SIZE = 8
 CALL_UPS = True       # teams may sign players from lower-tier teams (market.signing_rounds)
 CONTRACTS = True      # multi-year contracts (contracts.py); False: one-year deals
 CALL_UPS_BY_LAST_TIER = True   # call-ups only of players who played in a lower tier last season
+from offseason import RELEGATED_CALL_UPS  # ...apart from this many per relegated team
 TEAM_NOISE = 0.67     # standings noise, as a share of the tier's spread in team strength
                       # (2033: team rating vs. points correlated 0.83 within a tier)
 
@@ -221,7 +222,8 @@ def run(params, years, seeds, verbose, gm_params=None, first_seed=0, contract_pa
             log = run_offseason(team_list, pool, moves, lines_by_year, year, rng, taken,
                                 params, gm_params, call_ups=CALL_UPS,
                                 contracts=contract_params if CONTRACTS else None,
-                                call_ups_by_last_tier=CALL_UPS_BY_LAST_TIER)
+                                call_ups_by_last_tier=CALL_UPS_BY_LAST_TIER,
+                                relegated_call_ups=RELEGATED_CALL_UPS)
             # Where teams that changed tier start in their new tier (1 = strongest)
             moved_rank = {'relegated': [], 'promoted': []}
             for name, old, new in log['moves']:
@@ -467,6 +469,9 @@ def main():
                     help='override a GMParams value, e.g. --gm k_games=150')
     ap.add_argument('--no-call-ups', action='store_true', help='players move only when cut')
     ap.add_argument('--no-contracts', action='store_true', help='one-year deals (as before contracts)')
+    ap.add_argument('--relegated-call-ups', type=int, default=None, metavar='N',
+                    help='players the tier above may call up from each team it relegated '
+                         '(default: offseason.RELEGATED_CALL_UPS)')
     ap.add_argument('--any-call-ups', action='store_true',
                     help='call-ups of any player on a lower-tier team, even one just relegated (the old rule)')
     ap.add_argument('--contract', action='append', default=[], metavar='NAME=VALUE',
@@ -476,7 +481,9 @@ def main():
                          '--seeds 1 starts with the real 2034 offseason)')
     ap.add_argument('--verbose', action='store_true', help='print every seed, not just the first')
     args = ap.parse_args()
-    global CALL_UPS, CONTRACTS, CALL_UPS_BY_LAST_TIER
+    global CALL_UPS, CONTRACTS, CALL_UPS_BY_LAST_TIER, RELEGATED_CALL_UPS
+    if args.relegated_call_ups is not None:
+        RELEGATED_CALL_UPS = args.relegated_call_ups
     CALL_UPS_BY_LAST_TIER = not args.any_call_ups
     CALL_UPS = not args.no_call_ups
     CONTRACTS = not args.no_contracts
