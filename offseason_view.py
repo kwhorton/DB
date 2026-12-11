@@ -318,8 +318,29 @@ class Offseason:
                   'old_mean': round(sum(self.old_score[n] for n in self.old_score
                                         if self.old_tier[n] == t['tier']) / 32)}
                  for t in self.log['tiers']]
+        # Last year's rookies, league-wide: their first training camp. This
+        # year's rookies have none; their first growth comes during the season
+        sophomores = []
+        for d in self.log['development']:
+            if d['season'] == 2:
+                before = sum(d['before'].values()) / 4
+                after = sum(d['after'].values()) / 4
+                sophomores.append(self.player(
+                    d['pid'], team=d['team'], tier=d['tier'], before=round(before, 1), after=round(after, 1),
+                    change=d['change'], shock='breakout' if d['shock'] > 0 else 'collapse' if d['shock'] < 0 else None,
+                    attrs={a: round(d['after'][a] - d['before'][a], 1) for a in d['after']}))
+        sophomores.sort(key=lambda r: -r['change'])
+        new_rookies = defaultdict(list)
+        for team, pids in self.log['rosters'].items():
+            for pid in pids:
+                if self.seasons_played(pid) == 0 and pid in self.rating:
+                    new_rookies[self.tier[team]].append(self.rating[pid])
+        rookie_levels = [(t, len(v), round(sum(v) / len(v))) for t in TIERS if (v := new_rookies[t])]
         return {'tier': tier, 'risers': rows[:10], 'fallers': rows[::-1][:10], 'rows': rows,
-                'curve': curve, 'tiers': tiers}
+                'curve': curve, 'tiers': tiers, 'sophomores': sophomores,
+                'sophomore_mean': round(sum(r['change'] for r in sophomores) / len(sophomores), 1)
+                if sophomores else None,
+                'rookie_levels': rookie_levels, 'class_of': self.year - 1}
 
     def rosters(self, tier):
         teams = []
