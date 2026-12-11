@@ -58,6 +58,9 @@ DIVISIONS = ('East', 'Midwest', 'South', 'West')
 # The first offseason with multi-year contracts. The 2034 offseason ran before
 # they existed, so everyone on a 2034 roster is on a one-year deal
 CONTRACTS_FROM = 2035
+# How many players the tier above may still call up from each team it just
+# relegated (the rest stay for a season: market.signing_rounds)
+RELEGATED_CALL_UPS = 2
 STAY_PENALTY = 1.0     # degrees (about 110 km): a small preference for staying put (assign_divisions)
 
 
@@ -69,7 +72,8 @@ def season_of(p, year):
 
 def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
                   dev=DevParams(), gm_params=GMParams(), call_ups=True,
-                  name_gen=None, names=None, contracts=None):
+                  name_gen=None, names=None, contracts=None, call_ups_by_last_tier=True,
+                  relegated_call_ups=RELEGATED_CALL_UPS):
     """One offseason, before season `year`. Changes `teams` in place.
 
     teams: [team dict] in a fixed order (the rows of the GMs' value matrix):
@@ -78,6 +82,10 @@ def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
     moves: {team name: tier next season} (promotion and relegation)
     lines_by_year: {season: {pid: stat line}}
     taken: player IDs in use (rookies' IDs are added)
+    call_ups_by_last_tier: a team can call up only players who played in a
+        lower tier than its own last season (so relegated teams keep their
+        players for a season), apart from relegated_call_ups players from
+        each relegated team, by all higher tiers together; False: any player on a lower-tier team
     contracts: ContractParams to use contracts (contracts.py), or None for
         one-year deals (everyone out of contract every offseason)
     A player dict: pid, entry, attrs, traits, hype, background,
@@ -90,7 +98,9 @@ def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
     skills = [g.traits['scouting'] for g in gms]
     log = {'year': year}
 
-    # 1. Promotion and relegation
+    # 1. Promotion and relegation. Each rostered player's tier last season
+    #    is kept for call-ups (step 6)
+    played_in = {p['pid']: TIER_IDX[t['tier']] for t in teams for p in t['roster']}
     relegated = {t['name'] for t in teams if TIER_IDX[moves[t['name']]] > TIER_IDX[t['tier']]}
     log['moves'] = [(t['name'], t['tier'], moves[t['name']]) for t in teams
                     if moves[t['name']] != t['tier']]
@@ -148,7 +158,11 @@ def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
     # 4. Cuts. Each GM knows who is available: rookies, the unsigned pool
     #    and (with call-ups) players on lower-tier teams
     known = [index[p['pid']] for p in pool + rookies]
-    lower = {ti: [index[p['pid']] for t in teams if TIER_IDX[t['tier']] > ti for p in t['roster']]
+    def callable_by(ti, p, t):
+        return TIER_IDX[t['tier']] > ti and (not call_ups_by_last_tier or relegated_call_ups > 0
+                                             or played_in[p['pid']] > ti)
+
+    lower = {ti: [index[p['pid']] for t in teams for p in t['roster'] if callable_by(ti, p, t)]
              if call_ups else [] for ti in range(len(TIERS))}
     cut_by, cut_players, log['cuts'], log['refused'] = {}, [], [], []
     for ti, t in enumerate(teams):
@@ -191,8 +205,11 @@ def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
              for t in teams]
     openings = [TEAM_SIZE - len(t['roster']) for t in teams]
     roster_of = {index[p['pid']]: ti for ti, t in enumerate(teams) for p in t['roster']}
+    last_tier = {index[p['pid']]: played_in[p['pid']] for t in teams for p in t['roster']} \
+        if call_ups_by_last_tier else None
     signings, n_rounds = signing_rounds(infos, openings, V, available, cut_by, rng,
-                                        roster_of if call_ups else None)
+                                        roster_of if call_ups else None, last_tier,
+                                        relegated_call_ups if call_ups_by_last_tier else 0)
     log['signings'], log['rounds'] = [], n_rounds
     signed = set()
     for rnd, ti, pi, from_ti in signings:

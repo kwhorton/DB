@@ -14,6 +14,8 @@ from collections import Counter, defaultdict
 
 import pandas as pd
 
+from team_locations import TEAM_LOCATIONS
+
 TIERS = ['Tier 1', 'Tier 2', 'Tier 3', 'Tier 4']
 DIVISIONS = ['East', 'Midwest', 'South', 'West']
 
@@ -62,6 +64,9 @@ def gm_reason(reason):
 
 RETIRE_REASONS = {'impact fell': 'impact fell', 'bottom quarter of tier': 'bottom quarter of the tier',
                   'few games played': 'few games played', 'team relegated': 'team relegated'}
+
+
+DIVISION_ORDER = ['West', 'Midwest', 'South', 'East']      # roughly west to east, for the tier layout
 
 
 def where_in_tier(pct):
@@ -181,7 +186,26 @@ class Offseason:
                    for t in self.tier if self.division[t] != self.old_division.get(t)]
         new_div.sort(key=lambda r: (TIERS.index(r['tier']), r['to'], r['team']))
         arrivals = [{'tier': t, 'up': rows[t]['up'], 'down': rows[t]['down']} for t in TIERS]
-        return {'arrivals': arrivals, 'new_divisions': new_div}
+
+        # The new tiers, division by division, and where every team sits on the map
+        def status(t):
+            old = self.old_tier.get(t, self.tier[t])
+            return 'same' if old == self.tier[t] else ('up' if TIERS.index(self.tier[t]) < TIERS.index(old) else 'down')
+        teams = [{'team': t, 'tier': self.tier[t], 'division': self.division[t], 'status': status(t),
+                  'old_tier': self.old_tier.get(t), 'old_division': self.old_division.get(t),
+                  'new_division': self.division[t] != self.old_division.get(t)}
+                 for t in self.tier]
+        order = [d for d in DIVISION_ORDER if d in self.division.values()]
+        order += sorted(set(self.division.values()) - set(order))
+        layout = [{'tier': tr, 'divisions': [
+                      {'name': d, 'teams': sorted((x for x in teams if x['tier'] == tr and x['division'] == d),
+                                                  key=lambda x: x['team'])}
+                      for d in order]}
+                  for tr in TIERS]
+        pins = [dict(x, lat=TEAM_LOCATIONS[x['team']][0], lng=TEAM_LOCATIONS[x['team']][1])
+                for x in teams if x['team'] in TEAM_LOCATIONS]
+        return {'arrivals': arrivals, 'new_divisions': new_div, 'layout': layout, 'pins': pins,
+                'divisions': order, 'unmapped': sorted(x['team'] for x in teams if x['team'] not in TEAM_LOCATIONS)}
 
     def retirements(self, tier):
         rows = [self.player(r['pid'], team=r['team'], tier=self.tier[r['team']], rating=r['rating'],
@@ -318,8 +342,29 @@ class Offseason:
                   'old_mean': round(sum(self.old_score[n] for n in self.old_score
                                         if self.old_tier[n] == t['tier']) / 32)}
                  for t in self.log['tiers']]
+        # Last year's rookies, league-wide: their first training camp. This
+        # year's rookies have none; their first growth comes during the season
+        sophomores = []
+        for d in self.log['development']:
+            if d['season'] == 2:
+                before = sum(d['before'].values()) / 4
+                after = sum(d['after'].values()) / 4
+                sophomores.append(self.player(
+                    d['pid'], team=d['team'], tier=d['tier'], before=round(before, 1), after=round(after, 1),
+                    change=d['change'], shock='breakout' if d['shock'] > 0 else 'collapse' if d['shock'] < 0 else None,
+                    attrs={a: round(d['after'][a] - d['before'][a], 1) for a in d['after']}))
+        sophomores.sort(key=lambda r: -r['change'])
+        new_rookies = defaultdict(list)
+        for team, pids in self.log['rosters'].items():
+            for pid in pids:
+                if self.seasons_played(pid) == 0 and pid in self.rating:
+                    new_rookies[self.tier[team]].append(self.rating[pid])
+        rookie_levels = [(t, len(v), round(sum(v) / len(v))) for t in TIERS if (v := new_rookies[t])]
         return {'tier': tier, 'risers': rows[:10], 'fallers': rows[::-1][:10], 'rows': rows,
-                'curve': curve, 'tiers': tiers}
+                'curve': curve, 'tiers': tiers, 'sophomores': sophomores,
+                'sophomore_mean': round(sum(r['change'] for r in sophomores) / len(sophomores), 1)
+                if sophomores else None,
+                'rookie_levels': rookie_levels, 'class_of': self.year - 1}
 
     def rosters(self, tier):
         teams = []

@@ -11,7 +11,11 @@ offseason. Players still available at the end stay unsigned.
 Call-ups: a team may also offer a spot to a player on a team in a lower tier.
 The player always accepts (players prefer higher tiers), and their old team
 gets an opening, so talent moves up the tiers and openings cascade down to the
-rookies and the unsigned pool. A contract doesn't block a call-up: a move up is
+rookies and the unsigned pool. A team can only call up players who played in a
+lower tier than its own last season: a team just relegated keeps its players
+for a season instead of losing them to the tier it left, apart from a few
+(protected_cap, 2 in the league) that the tiers above may still call up
+between them. A contract doesn't block a call-up: a move up is
 one the player agrees to (contracts.py).
 """
 from dataclasses import dataclass
@@ -36,7 +40,8 @@ def leaves_after_cut(season, rng, params=MarketParams()):
     return rng.random() < chance
 
 
-def signing_rounds(teams, openings, values, available, cut_by, rng, roster_of=None):
+def signing_rounds(teams, openings, values, available, cut_by, rng, roster_of=None, last_tier=None,
+                   protected_cap=0):
     """Fill openings.
     teams: [{'name', 'tier_idx', 'notoriety'}] in GM order (rows of values)
     openings: [int] per team
@@ -48,6 +53,13 @@ def signing_rounds(teams, openings, values, available, cut_by, rng, roster_of=No
         also call up a player from a team in a LOWER tier; the player always
         accepts, since it moves them up, and their old team gets an opening.
         None turns call-ups off.
+    last_tier: {player index: tier index the player played in last season}.
+        If given, a team may call up only players who played in a lower tier
+        than its own last season, so a team just relegated keeps its players
+        for a season: the tier it left can't call them up...
+    protected_cap: ...except for up to this many from each such team, by any
+        higher tier, in total. Offers to a team's protected players are turned
+        away once this many of them are holding offers (held offers are never given up, only traded).
 
     Offers are held: each round, every team with an open spot offers it to its
     best remaining target. A player holds the best offer they have (higher
@@ -70,13 +82,20 @@ def signing_rounds(teams, openings, values, available, cut_by, rng, roster_of=No
     owner = np.full(n_players, -1)                      # team index, for rostered players
     for pi, ti in (roster_of or {}).items():
         owner[pi] = ti
+    played = np.full(n_players, 99)                     # last season's tier index (99: no limit)
+    for pi, t in (last_tier or {}).items():
+        played[pi] = t
     tie = rng.random((len(teams), n_players))           # each player's coin flips between teams
     signings, rnd = [], 0
+    taken_from = {}                                     # relegated team -> its players called up, all tiers
 
     for tier in sorted(set(tier_of_team)):
         tier_teams = [ti for ti in range(len(teams)) if tier_of_team[ti] == tier]
         owner_tier = np.where(owner >= 0, tier_of_team[np.clip(owner, 0, None)], -1)
-        eligible = free | ((owner >= 0) & (owner_tier > tier))
+        callup = (owner >= 0) & (owner_tier > tier)
+        # Players on a relegated team (they played in a higher tier than their team is in now)
+        protected = callup & (played < owner_tier) if protected_cap else np.zeros(n_players, bool)
+        eligible = free | (callup & ((played > tier) | protected))
         targets, pointer = {}, {}
         for ti in tier_teams:
             cand = np.flatnonzero(eligible)
@@ -96,6 +115,10 @@ def signing_rounds(teams, openings, values, available, cut_by, rng, roster_of=No
                 pointer[ti] += 1
                 current = held.get(pi)
                 if current is None:
+                    if protected[pi]:
+                        if taken_from.get(owner[pi], 0) >= protected_cap:
+                            continue                    # their team has lost its limit
+                        taken_from[owner[pi]] = taken_from.get(owner[pi], 0) + 1
                     held[pi] = (ti, rnd)
                     holding[ti] += 1
                 elif (notoriety[ti], tie[ti, pi]) > (notoriety[current[0]], tie[current[0], pi]):
