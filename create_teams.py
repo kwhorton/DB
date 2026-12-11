@@ -1,7 +1,23 @@
+import glob
+import os
+import re
+
 import pandas as pd
 from player import *
 from team import *
 import pickle
+
+
+def latest_year():
+    """The newest season with a team file (allteams{year}.csv)."""
+    years = [int(m.group(1)) for f in glob.glob('allteams*.csv')
+             if (m := re.fullmatch(r'allteams(\d{4})\.csv', os.path.basename(f)))]
+    return max(years)
+
+
+# The season to load and play: the newest allteams{year}.csv (written by
+# offseason.py --write), or the DB_YEAR environment variable if set
+SEASON_YEAR = int(os.environ.get('DB_YEAR') or latest_year())
 
 
 def load_playerdb(pickle_file):
@@ -51,7 +67,7 @@ def merge_playerdb_with_teams(teams, playerdb):
     return teams
 
 
-def load_teams_and_players(roster_file='roster2033.csv', teams_file='allteams2033.csv', 
+def load_teams_and_players(roster_file=f'roster{SEASON_YEAR}.csv', teams_file=f'allteams{SEASON_YEAR}.csv', 
                            tier='Tier 1', playerdb_file=None):
     """
     Load teams and players from CSV files, optionally merging with playerdb.
@@ -119,7 +135,7 @@ def build_tier_teams(roster_df, teams_df, tier, playerdb=None):
     return teams
 
 
-def load_all_tiers(roster_file='roster2033.csv', teams_file='allteams2033.csv', playerdb_file=None):
+def load_all_tiers(roster_file=f'roster{SEASON_YEAR}.csv', teams_file=f'allteams{SEASON_YEAR}.csv', playerdb_file=None):
     """
     Load all 4 tiers of teams.
     
@@ -141,4 +157,5 @@ def load_all_tiers(roster_file='roster2033.csv', teams_file='allteams2033.csv', 
 
 
 # Load all tiers
+print(f"Season {SEASON_YEAR}")
 all_tiers = load_all_tiers(playerdb_file = "player_db.pkl")

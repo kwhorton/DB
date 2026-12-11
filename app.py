@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, session, url_for
+from flask import Flask, redirect, render_template, request, session, url_for
 import pickle
 from show_results import *
 from show_standings import *
@@ -13,6 +13,7 @@ from awards import (TierAwards, KINDS, OFFENSE_WEIGHTS, DEFENSE_WEIGHTS,
 from trends import player_trends, team_trends
 from team_locations import TEAM_LOCATIONS
 from head_to_head import head_to_head
+import offseason_view
 
 # Load all tiers data
 with open("season_all_tiers.pkl", "rb") as f:
@@ -913,6 +914,40 @@ def awards_page():
                            qualify_pct=round(QUALIFY_SHARE * 100),
                            postseason=postseason,
                            has_playoffs=bool(rounds))
+
+
+@app.route('/offseason')
+@app.route('/offseason/<step>')
+def offseason_page(step=None):
+    """The offseason, revealed a step at a time (offseason_view.STEPS).
+    ?reveal=next shows the next step, ?reveal=all every step, ?reset=1
+    hides them all again. Steps not yet revealed can't be opened."""
+    o = offseason_view.load()
+    if o is None:
+        return render_template('offseason.html', off=None)
+    keys = offseason_view.STEP_KEYS
+    state = f'offseason_{o.year}_revealed'
+    revealed = session.get(state, 0)
+    action = request.args.get('reveal')
+    if action or request.args.get('reset'):
+        revealed = (0 if request.args.get('reset') else len(keys) if action == 'all'
+                    else min(revealed + 1, len(keys)))
+        session[state] = revealed
+        return redirect(url_for('offseason_page', step=keys[revealed - 1]) if revealed
+                        else url_for('offseason_page'))
+    if step is None and revealed:
+        step = keys[revealed - 1]
+    if step is not None and step not in keys:
+        return "No such offseason step", 404
+    locked = step is not None and keys.index(step) >= revealed
+    tier = session.get('current_tier', 'Tier 1')
+    shown = step if step and not locked else None
+    return render_template('offseason.html', off=o, steps=offseason_view.STEPS, revealed=revealed,
+                           step=step, locked=locked,
+                           step_index=keys.index(step) if step else None,
+                           data=o.step(shown, tier) if shown else None,
+                           news=o.news(shown, tier) if shown else [],
+                           tiers=offseason_view.TIERS)
 
 
 @app.route('/map')

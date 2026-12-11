@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+
+{% block title %}Offseason{% if off %} {{ off.year }}{% endif %}{% endblock %}
+
+{% block head %}
+<style>
+    .off { max-width: 1200px; margin: 0 auto; }
+    .off h1 { color: #333; margin-bottom: 4px; }
+    .off-sub { color: #666; margin-bottom: 20px; }
+
+    /* Step tracker */
+    .steps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; list-style: none; counter-reset: step; }
+    .steps li { counter-increment: step; }
+    .steps a, .steps span {
+        display: inline-block; padding: 7px 12px; border-radius: 16px; font-size: 13px;
+        text-decoration: none; white-space: nowrap;
+    }
+    .steps a::before, .steps span::before { content: counter(step) ". "; opacity: 0.7; }
+    .steps .done { background: #e8e9fb; color: #4b51b8; }
+    .steps .done:hover { background: #d7d9f7; }
+    .steps .here { background: #667eea; color: white; font-weight: bold; }
+    .steps .todo { background: #eee; color: #aaa; }
+
+    .reveal-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 26px; }
+    .btn {
+        display: inline-block; padding: 10px 18px; border-radius: 6px; text-decoration: none; font-weight: bold;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn.quiet { background: white; color: #667eea; border: 1px solid #ccd; box-shadow: none; font-weight: normal; }
+    .reveal-bar .hint { color: #777; font-size: 13px; }
+
+    .step-head h2 { color: #333; font-size: 24px; }
+    .step-head p { color: #666; margin: 4px 0 16px; }
+
+    /* News, as on the home page */
+    .news { margin-bottom: 28px; }
+    .news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+    .article { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 16px 18px; border-top: 4px solid #667eea; }
+    .article.lead { padding: 22px 26px; border-top: none; border-left: 6px solid #764ba2; }
+    .article-tag { font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #764ba2; }
+    .article h3 { font-size: 17px; color: #333; margin: 4px 0 8px; }
+    .article.lead h3 { font-size: 26px; margin-bottom: 12px; }
+    .article p { font-size: 14px; line-height: 1.5; color: #444; }
+    .article.lead p { font-size: 16px; }
+    .article p + p { margin-top: 8px; }
+    .article.roundup { border-top-color: #bbb; }
+    .roundup-list { list-style: none; font-size: 14px; line-height: 1.5; color: #444; }
+    .roundup-list li + li { margin-top: 4px; }
+
+    /* Tables and cards */
+    .panel { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 16px 18px; margin-bottom: 20px; overflow-x: auto; }
+    .panel h3 { color: #333; margin-bottom: 10px; font-size: 17px; }
+    .panel .note { color: #777; font-size: 13px; margin: -4px 0 10px; }
+    table.list { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.list th { text-align: left; color: #666; font-size: 12px; text-transform: uppercase; border-bottom: 2px solid #eee; padding: 6px 8px; }
+    table.list td { padding: 6px 8px; border-bottom: 1px solid #f1f1f1; vertical-align: top; }
+    table.list td.num, table.list th.num { text-align: right; white-space: nowrap; }
+    .sub { color: #888; font-size: 12px; }
+    .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: #eef; color: #4b51b8; white-space: nowrap; }
+    .pill.call-up { background: #e3f4e8; color: #23733a; }
+    .pill.rookie { background: #fff2d9; color: #8a5a00; }
+    .pill.cut { background: #fde8e8; color: #a12b2b; }
+    .pill.returning, .pill.walk-on { background: #eee; color: #555; }
+    .up { color: #23733a; font-weight: bold; }
+    .down { color: #a12b2b; font-weight: bold; }
+    .grade { display: inline-block; min-width: 30px; text-align: center; font-weight: bold; border-radius: 4px; padding: 1px 4px; }
+    .g-hi { background: #e3f4e8; color: #23733a; }
+    .g-mid { background: #f3f3f3; color: #444; }
+    .g-lo { background: #fde8e8; color: #a12b2b; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 12px 14px; }
+    .card h4 { color: #333; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; }
+    .card .gm { color: #888; font-size: 12px; margin: 2px 0 8px; }
+    .card ul { list-style: none; font-size: 13px; }
+    .card li { padding: 4px 0; border-top: 1px solid #f3f3f3; display: flex; justify-content: space-between; gap: 8px; }
+    .division-title { color: #764ba2; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; margin: 18px 0 8px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; }
+    .locked { text-align: center; padding: 50px 20px; color: #666; }
+    .locked .btn { margin-top: 16px; }
+    details summary { cursor: pointer; color: #667eea; margin: 6px 0; }
+</style>
+{% endblock %}
+
+{% macro grade(g) -%}
+<span class="grade {{ 'g-hi' if g >= 60 else 'g-lo' if g <= 40 else 'g-mid' }}">{{ g }}</span>
+{%- endmacro %}
+
+{% macro kindpill(p) -%}
+<span class="pill {{ {'call-up': 'call-up', 'rookie': 'rookie', 'cut this year': 'cut', 'unsigned pool': 'returning'}[p.kind_key] }}">{{ p.kind }}</span>
+{%- endmacro %}
+
+{% macro player_cell(p) -%}
+<strong>{{ p.name }}</strong>
+{% if p.seasons is not none %}<span class="sub"> · {{ p.seasons }} season{{ '' if p.seasons == 1 else 's' }}</span>{% endif %}
+{% if p.line %}<div class="sub">Last season: {{ p.line }}</div>{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<div class="off">
+{% if not off %}
+    <h1>Offseason</h1>
+    <p class="off-sub">No offseason has been run yet. Run <code>python offseason.py --write</code> after the season.</p>
+{% else %}
+    <h1>The {{ off.year - 1 }}&ndash;{{ off.year }} Offseason</h1>
+    <div class="off-sub">From the end of the {{ off.year - 1 }} season to opening day {{ off.year }}, one step at a time.</div>
+
+    <ol class="steps">
+        {% for key, title, _ in steps %}
+        <li>
+            {% if loop.index0 < revealed %}
+            <a class="{{ 'here' if key == step else 'done' }}" href="{{ url_for('offseason_page', step=key) }}">{{ title }}</a>
+            {% else %}
+            <span class="todo">{{ title }}</span>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ol>
+
+    <div class="reveal-bar">
+        {% if revealed < steps|length %}
+        <a class="btn" href="{{ url_for('offseason_page', reveal='next') }}">
+            {% if revealed == 0 %}Begin the offseason{% else %}Reveal: {{ steps[revealed][1] }}{% endif %} &rarr;</a>
+        {% else %}
+        <span class="hint">The offseason is complete. Opening day is set.</span>
+        {% endif %}
+        {% if revealed > 0 %}
+        <a class="btn quiet" href="{{ url_for('offseason_page', reset=1) }}">Start over</a>
+        {% endif %}
+        {% if revealed < steps|length %}
+        <a class="btn quiet" href="{{ url_for('offseason_page', reveal='all') }}">Show everything</a>
+        {% endif %}
+    </div>
+
+    {% if step is none %}
+    <div class="panel">
+        <h3>How the offseason works</h3>
+        <ul class="roundup-list">
+            {% for key, title, desc in steps %}<li><strong>{{ loop.index }}. {{ title }}</strong> &mdash; {{ desc }}.</li>{% endfor %}
+        </ul>
+        <p class="note" style="margin-top: 12px;">GMs never see player ratings: they judge by stat lines, impact scores and scouting reports. Each follows their own philosophy.</p>
+    </div>
+    {% elif locked %}
+    <div class="panel locked">
+        <h3>{{ steps[step_index][1] }}</h3>
+        <p>This step hasn't been revealed yet.</p>
+        <a class="btn" href="{{ url_for('offseason_page', reveal='next') }}">Reveal the next step &rarr;</a>
+    </div>
+    {% else %}
+
+    <div class="step-head">
+        <h2>{{ step_index + 1 }}. {{ steps[step_index][1] }}</h2>
+        <p>{{ steps[step_index][2] }}.
+            {% if step in ('cuts', 'camp', 'rosters') %}Showing {{ current_tier }}; change the tier at the top to see another.{% endif %}</p>
+    </div>
+
+    {% if news %}
+    <section class="news">
+        {% set lead = news[0] %}
+        <article class="article lead">
+            <div class="article-tag">Offseason</div>
+            <h3>{{ lead.headline }}</h3>
+            {% for p in lead.paragraphs %}<p>{{ p }}</p>{% endfor %}
+        </article>
+        {% if news|length > 1 %}
+        <div class="news-grid">
+            {% for a in news[1:] %}
+            <article class="article{{ ' roundup' if a.kind == 'roundup' }}">
+                <div class="article-tag">{{ 'Roundup' if a.kind == 'roundup' else 'Offseason' }}</div>
+                <h3>{{ a.headline }}</h3>
+                {% if a.kind == 'roundup' %}
+                <ul class="roundup-list">{% for p in a.paragraphs %}<li>{{ p }}</li>{% endfor %}</ul>
+                {% else %}
+                {% for p in a.paragraphs %}<p>{{ p }}</p>{% endfor %}
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {# ------------------------------------------------ steps #}
+
+    {% if step == 'moves' %}
+    <div class="two-col">
+        {% for t in data.arrivals %}
+        <div class="panel">
+            <h3>{{ t.tier }} in {{ off.year }}</h3>
+            {% if not t.up and not t.down %}<p class="note">No changes.</p>{% endif %}
+            <table class="list">
+                {% for m in t.up %}<tr><td><span class="up">&uarr; Promoted</span></td><td><strong>{{ m.team }}</strong></td><td class="sub">from {{ m.from }}</td><td>{{ m.division }}</td></tr>{% endfor %}
+                {% for m in t.down %}<tr><td><span class="down">&darr; Relegated</span></td><td><strong>{{ m.team }}</strong></td><td class="sub">from {{ m.from }}</td><td>{{ m.division }}</td></tr>{% endfor %}
+            </table>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="panel">
+        <h3>New divisions</h3>
+        <p class="note">Every division needs eight teams. Teams go to the nearest division with room, and teams that stayed in their tier move only when that keeps the map tidy.</p>
+        <table class="list">
+            <tr><th>Team</th><th>Tier</th><th>Was</th><th>Now</th><th></th></tr>
+            {% for r in data.new_divisions %}
+            <tr><td><strong>{{ r.team }}</strong></td><td>{{ r.tier }}</td><td>{{ r.from }}</td><td>{{ r.to }}</td>
+                <td class="sub">{{ 'changed tier' if r.moved_tier }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    {% elif step == 'retirements' %}
+    <div class="panel">
+        <h3>Retiring players</h3>
+        <table class="list">
+            <tr><th>Player</th><th>Team</th><th class="num">Rating</th><th>Why</th></tr>
+            {% for r in data.rows %}
+            <tr><td>{{ player_cell(r) }}</td><td>{{ r.team }} <span class="sub">{{ r.tier }}</span></td>
+                <td class="num">{{ "%.0f"|format(r.rating) }}</td><td class="sub">{{ r.reason }}{% if r.years_left %} · walks away from {{ r.years_left }} year{{ '' if r.years_left == 1 else 's' }} left on a contract{% endif %}</td></tr>
+            {% endfor %}
+        </table>
+        {% if data.gave_up %}
+        <h3 style="margin-top: 16px;">Unsigned players who gave up</h3>
+        <table class="list">{% for r in data.gave_up %}<tr><td>{{ player_cell(r) }}</td><td class="sub">unsigned {{ r.unsigned_years }} year{{ '' if r.unsigned_years == 1 else 's' }}</td></tr>{% endfor %}</table>
+        {% endif %}
+    </div>
+
+    {% elif step == 'rookies' %}
+    <div class="panel">
+        <h3>The class of {{ off.year }}: {{ data.rows|length }} rookies, {{ data.college }} from college</h3>
+        <p class="note">Consensus of all 128 teams' scouts, on the 20&ndash;80 scale (50 is a typical rookie). Each GM sees only their own scouts' report, and some scouts are better than others.</p>
+        <table class="list">
+            <tr><th>#</th><th>Player</th><th>From</th><th class="num">Now</th><th class="num">Upside</th>
+                <th class="num">Aim</th><th class="num">Speed</th><th class="num">Throw</th><th class="num">Hands</th><th>Scouts say</th></tr>
+            {% for r in data.rows %}
+            <tr><td class="sub">{{ loop.index }}</td><td><strong>{{ r.name }}</strong></td><td class="sub">{{ r.background }}</td>
+                <td class="num">{{ grade(r.current) }}</td><td class="num">{{ grade(r.upside) }}</td>
+                {% for a in ['Aim', 'Speed', 'Throw', 'Hands'] %}<td class="num">{{ r.attrs[a] }}</td>{% endfor %}
+                <td class="sub">{{ r.text }}{% if r.split_flag %} · <em>scouts split</em>{% endif %}</td></tr>
+            {% endfor %}
+        </table>
+        {% if data.returning %}
+        <h3 style="margin-top: 16px;">Also scouted: players without a stat line</h3>
+        <table class="list">
+            {% for r in data.returning %}<tr><td>{{ player_cell(r) }}</td><td class="num">{{ grade(r.current) }}</td><td class="num">{{ grade(r.upside) }}</td><td class="sub">{{ r.text }}</td></tr>{% endfor %}
+        </table>
+        {% endif %}
+    </div>
+
+    {% elif step == 'cuts' %}
+    <p class="note" style="margin-bottom: 12px; color: #666;">{{ data.total }} cuts league-wide:
+        {% for n, c in data.hist %}{{ c }} team{{ '' if c == 1 else 's' }} cut {{ n }}{{ ', ' if not loop.last else '.' }}{% endfor %}
+        {% if data.contracts_on %}{% if data.no_cut %} {{ data.no_cut }} team{{ '' if data.no_cut == 1 else 's' }} cut no one.{% endif %}
+        <br>{{ data.resigned_total }} players out of contract were re-signed.
+        Players under contract can't be cut: GMs asked {{ data.mutual + data.refused_total }} of them to accept a release, and {{ data.mutual }} agreed.{% endif %}</p>
+    {% for div in ['East', 'Midwest', 'South', 'West'] %}
+    <div class="division-title">{{ current_tier }} {{ div }}</div>
+    <div class="cards">
+        {% for t in data.teams if t.division == div %}
+        <div class="card">
+            <h4><span>{{ t.team }}</span><span class="sub">{{ t.cuts|length }} cut{{ '' if t.cuts|length == 1 else 's' }}</span></h4>
+            <div class="gm">GM {{ t.gm }}{% if data.contracts_on %} · {{ t.locked }} under contract{% endif %}</div>
+            {% if not t.cuts %}<p class="sub" style="padding: 4px 0;">No cuts: the roster's weakest players are all under contract.</p>{% endif %}
+            <ul>
+                {% for c in t.cuts %}
+                <li><span><strong>{{ c.name }}</strong> <span class="sub">{{ "%.0f"|format(c.rating) }} · {{ c.with_team }} yr with team</span>
+                    {% if c.line %}<div class="sub">{{ c.line }}</div>{% endif %}</span>
+                    <span class="sub" style="text-align: right;">{{ c.reason }}</span></li>
+                {% endfor %}
+                {% for r in t.refused %}
+                <li><span>{{ r.name }} <span class="sub">{{ "%.0f"|format(r.rating) }}</span></span>
+                    <span class="sub" style="text-align: right;"><span class="pill cut">stays</span> turned down a release (signed through {{ r.through }})</span></li>
+                {% endfor %}
+            </ul>
+            {% if t.resigned %}
+            <div class="sub" style="margin-top: 6px;">Re-signed: {% for r in t.resigned %}{{ r.short }} ({{ r.years }} yr{{ '' if r.years == 1 else 's' }}){{ ', ' if not loop.last }}{% endfor %}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+
+    {% elif step == 'decisions' %}
+    <div class="panel">
+        <h3>Leaving the league</h3>
+        <table class="list">
+            <tr><th>Player</th><th>Cut by</th><th class="num">Rating</th></tr>
+            {% for r in data.left %}
+            <tr><td>{{ player_cell(r) }}</td><td>{{ r.team }} <span class="sub">{{ r.tier }}</span></td><td class="num">{{ "%.0f"|format(r.rating) }}</td></tr>
+            {% endfor %}
+        </table>
+        <p class="note" style="margin-top: 12px;">The other {{ data.looking }} cut players head into the signing rounds.</p>
+    </div>
+
+    {% elif step and step.startswith('signings-') %}
+    <div class="panel">
+        <h3>{{ data.tier }}: {{ data.total }} signings in {{ data.rounds|length }} rounds</h3>
+        <p class="note">Each round, every team with an opening makes an offer to its top target. Players hold the best offer they have (higher tier first, then the better-known team) and can trade up in a later round.
+            The tiers are settled top-down, so call-ups from {{ data.tier }} open spots below.</p>
+        <p class="sub" style="margin-bottom: 10px;">{% for k, n in data.kinds %}{{ k }}: {{ n }}{{ ' · ' if not loop.last }}{% endfor %}</p>
+        {% for rnd, rows in data.rounds %}
+        <details {{ 'open' if loop.index <= 3 }}>
+            <summary>Round {{ rnd }} &middot; {{ rows|length }} signing{{ '' if rows|length == 1 else 's' }}</summary>
+            <table class="list">
+                {% for s in rows %}
+                <tr><td style="width: 22%;"><strong>{{ s.team }}</strong></td>
+                    <td>{{ player_cell(s) }}</td>
+                    <td>{{ kindpill(s) }}{% if s.years %} <span class="sub">{{ s.years }}-year deal</span>{% endif %}
+                        <div class="sub">{{ s.origin }}{% if s.broke_contract %} · left a contract to move up{% endif %}</div></td>
+                    <td class="num">{% if s.report %}{{ grade(s.report.current) }} {{ grade(s.report.upside) }}{% else %}{{ "%.0f"|format(s.rating) }}{% endif %}</td></tr>
+                {% endfor %}
+            </table>
+        </details>
+        {% endfor %}
+        {% if data.walk_ons %}
+        <h3 style="margin-top: 16px;">Walk-ons</h3>
+        <p class="note">Teams that couldn't fill a spot signed an unscouted walk-on.</p>
+        <table class="list">{% for w in data.walk_ons %}<tr><td>{{ w.team }}</td><td>{{ w.name }}</td></tr>{% endfor %}</table>
+        {% endif %}
+        <p class="note" style="margin-top: 10px;">Ratings are at the end of last season; rookies show their consensus scouting grades (now, upside).</p>
+    </div>
+
+    {% elif step == 'camp' %}
+    <div class="two-col">
+        <div class="panel">
+            <h3>Biggest gains in {{ data.tier }}</h3>
+            <table class="list">
+                {% for r in data.risers %}<tr><td>{{ r.name }} <span class="sub">{{ r.team }}</span>{% if r.shock == 'breakout' %} <span class="pill call-up">breakout</span>{% endif %}</td>
+                    <td class="num sub">{{ "%.0f"|format(r.before) }} &rarr; {{ "%.0f"|format(r.after) }}</td><td class="num up">{{ "%+.0f"|format(r.change) }}</td></tr>{% endfor %}
+            </table>
+        </div>
+        <div class="panel">
+            <h3>Biggest drops in {{ data.tier }}</h3>
+            <table class="list">
+                {% for r in data.fallers %}<tr><td>{{ r.name }} <span class="sub">{{ r.team }}</span>{% if r.shock == 'collapse' %} <span class="pill cut">collapse</span>{% endif %}</td>
+                    <td class="num sub">{{ "%.0f"|format(r.before) }} &rarr; {{ "%.0f"|format(r.after) }}</td><td class="num {{ 'down' if r.change < 0 else 'up' }}">{{ "%+.0f"|format(r.change) }}</td></tr>{% endfor %}
+            </table>
+        </div>
+    </div>
+    <div class="two-col">
+        <div class="panel">
+            <h3>Change by career season (whole league)</h3>
+            <p class="note">Young players keep growing; with age, Speed is the first to go.</p>
+            <table class="list">
+                <tr><th>Season</th><th class="num">Players</th><th class="num">Average change</th></tr>
+                {% for s, mean, n in data.curve %}<tr><td>{{ s }}{{ '+' if s == 15 }}</td><td class="num">{{ n }}</td>
+                    <td class="num {{ 'up' if mean > 0 else 'down' }}">{{ "%+.1f"|format(mean) }}</td></tr>{% endfor %}
+            </table>
+        </div>
+        <div class="panel">
+            <h3>Tier levels on opening day</h3>
+            <table class="list">
+                <tr><th>Tier</th><th class="num">Average</th><th class="num">Spread</th><th class="num">A year ago</th></tr>
+                {% for t in data.tiers %}<tr><td>{{ t.tier }}</td><td class="num">{{ t.mean }}</td><td class="num">{{ t.sd }}</td><td class="num sub">{{ t.old_mean }}</td></tr>{% endfor %}
+            </table>
+        </div>
+    </div>
+    <div class="panel">
+        <details>
+            <summary>Every {{ data.tier }} player's change ({{ data.rows|length }})</summary>
+            <table class="list">
+                <tr><th>Player</th><th>Team</th><th class="num">Before</th><th class="num">After</th><th class="num">Aim</th><th class="num">Speed</th><th class="num">Throw</th><th class="num">Hands</th><th class="num">Overall</th></tr>
+                {% for r in data.rows %}
+                <tr><td>{{ r.name }} <span class="sub">· {{ (r.seasons + 1)|ordinal }} season</span></td><td>{{ r.team }}</td>
+                    <td class="num">{{ "%.0f"|format(r.before) }}</td><td class="num">{{ "%.0f"|format(r.after) }}</td>
+                    {% for a in ['Aim', 'Speed', 'Throw', 'Hands'] %}<td class="num sub">{{ "%+.0f"|format(r.attrs[a]) }}</td>{% endfor %}
+                    <td class="num {{ 'up' if r.change > 0 else 'down' }}">{{ "%+.0f"|format(r.change) }}</td></tr>
+                {% endfor %}
+            </table>
+        </details>
+    </div>
+
+    {% elif step == 'rosters' %}
+    {% for div, teams in data.divisions %}
+    <div class="division-title">{{ data.tier }} {{ div }}</div>
+    <div class="cards">
+        {% for t in teams %}
+        <div class="card">
+            <h4><span>{{ t.team }}</span><span>{{ "%.0f"|format(t.score) }}
+                <span class="sub">({{ "%+.0f"|format(t.score - t.old_score) }})</span></span></h4>
+            <div class="gm">GM {{ t.gm }}{% if t.old_tier != data.tier %} · {{ 'promoted' if t.old_tier > data.tier else 'relegated' }} from {{ t.old_tier }}{% endif %} · {{ t.new }} new</div>
+            <ul>
+                {% for p in t.players %}
+                <li><span>{{ p.name }} <span class="sub">· season {{ p.season_next }}{% if p.through %} · through {{ p.through }}{% endif %}</span>
+                    {% if p.new %} <span class="pill {{ {'Call-up': 'call-up', 'Rookie': 'rookie', 'Free agent': 'cut', 'Returning': 'returning', 'Walk-on': 'walk-on'}[p.new] }}">{{ p.new }}</span>{% endif %}</span>
+                    <span>{{ "%.0f"|format(p.rating) }}</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+    <div class="two-col" style="margin-top: 20px;">
+        <div class="panel">
+            <h3>Where the top prospects landed</h3>
+            <table class="list">
+                {% for r in data.rookies %}<tr><td>{{ r.name }}</td><td class="num">{{ grade(r.current) }} {{ grade(r.upside) }}</td><td>{{ r.landed }}</td></tr>{% endfor %}
+            </table>
+        </div>
+        <div class="panel">
+            <h3>Still unsigned ({{ data.unsigned|length }})</h3>
+            <p class="note">They can try again next offseason.</p>
+            <table class="list">
+                {% for r in data.unsigned %}<tr><td>{{ r.name }} <span class="sub">· {{ 'rookie' if r.seasons == 0 else r.seasons ~ ' seasons' }}</span></td><td class="num">{{ "%.0f"|format(r.rating) }}</td></tr>{% endfor %}
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if step_index + 1 < steps|length %}
+    <div class="reveal-bar" style="margin-top: 24px;">
+        {% if step_index + 1 < revealed %}
+        <a class="btn quiet" href="{{ url_for('offseason_page', step=steps[step_index + 1][0]) }}">Next: {{ steps[step_index + 1][1] }} &rarr;</a>
+        {% else %}
+        <a class="btn" href="{{ url_for('offseason_page', reveal='next') }}">Reveal: {{ steps[step_index + 1][1] }} &rarr;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% endif %}
+{% endif %}
+</div>
+{% endblock %}

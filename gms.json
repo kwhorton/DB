@@ -1,0 +1,3074 @@
+[
+ {
+  "team": "Raleigh",
+  "name": "Gary Brown",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.2759,
+   "trust_stats": 0.2805,
+   "offense_weight": 0.3751,
+   "patience": 0.2577,
+   "loyalty": 0.7074,
+   "risk": 0.155,
+   "skill": 0.8038,
+   "scouting": 0.2729
+  },
+  "tier_offsets": [
+   372.17,
+   271.11,
+   184.52,
+   122.96
+  ],
+  "k": 115.73,
+  "aging_scale": 0.9708,
+  "record": []
+ },
+ {
+  "team": "Los Angeles",
+  "name": "Harold Carter",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.6067,
+   "trust_stats": 0.5379,
+   "offense_weight": 0.355,
+   "patience": 0.2248,
+   "loyalty": 0.9679,
+   "risk": 0.4519,
+   "skill": 0.3953,
+   "scouting": 0.9521
+  },
+  "tier_offsets": [
+   379.71,
+   276.7,
+   192.71,
+   161.07
+  ],
+  "k": 97.92,
+  "aging_scale": 1.1212,
+  "record": []
+ },
+ {
+  "team": "Rochester",
+  "name": "Patricia Mitchell",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.7262,
+   "trust_stats": 0.6996,
+   "offense_weight": 0.5095,
+   "patience": 0.768,
+   "loyalty": 0.6112,
+   "risk": 0.3421,
+   "skill": 0.6929,
+   "scouting": 0.4373
+  },
+  "tier_offsets": [
+   363.32,
+   267.04,
+   184.69,
+   119.85
+  ],
+  "k": 283.84,
+  "aging_scale": 1.1381,
+  "record": []
+ },
+ {
+  "team": "Oklahoma City",
+  "name": "Adrienne Garner",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.3897,
+   "trust_stats": 0.8287,
+   "offense_weight": 0.6266,
+   "patience": 0.4898,
+   "loyalty": 0.73,
+   "risk": 0.439,
+   "skill": 0.875,
+   "scouting": 0.7048
+  },
+  "tier_offsets": [
+   367.68,
+   276.99,
+   189.93,
+   121.78
+  ],
+  "k": 136.85,
+  "aging_scale": 0.995,
+  "record": []
+ },
+ {
+  "team": "Washington",
+  "name": "Alberto Seay",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.4338,
+   "trust_stats": 0.7562,
+   "offense_weight": 0.6259,
+   "patience": 0.2128,
+   "loyalty": 0.7248,
+   "risk": 0.2235,
+   "skill": 0.0516,
+   "scouting": 0.5637
+  },
+  "tier_offsets": [
+   378.95,
+   251.16,
+   159.55,
+   147.27
+  ],
+  "k": 78.02,
+  "aging_scale": 0.4003,
+  "record": []
+ },
+ {
+  "team": "Minnesota",
+  "name": "Joyce Ramsey",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.4572,
+   "trust_stats": 0.0646,
+   "offense_weight": 0.6331,
+   "patience": 0.2111,
+   "loyalty": 0.7598,
+   "risk": 0.5957,
+   "skill": 0.2548,
+   "scouting": 0.4667
+  },
+  "tier_offsets": [
+   357.55,
+   249.87,
+   200.96,
+   122.87
+  ],
+  "k": 159.3,
+  "aging_scale": 1.1432,
+  "record": []
+ },
+ {
+  "team": "Seattle",
+  "name": "Andrew Smith",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0973,
+   "trust_stats": 0.1431,
+   "offense_weight": 0.3315,
+   "patience": 0.3014,
+   "loyalty": 0.3495,
+   "risk": 0.1983,
+   "skill": 0.4464,
+   "scouting": 0.5511
+  },
+  "tier_offsets": [
+   360.82,
+   267.07,
+   201.81,
+   121.83
+  ],
+  "k": 88.83,
+  "aging_scale": 1.0144,
+  "record": []
+ },
+ {
+  "team": "Buffalo",
+  "name": "Richard Baker",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.5413,
+   "trust_stats": 0.202,
+   "offense_weight": 0.4436,
+   "patience": 0.7186,
+   "loyalty": 0.1536,
+   "risk": 0.514,
+   "skill": 0.0815,
+   "scouting": 0.0924
+  },
+  "tier_offsets": [
+   388.21,
+   278.19,
+   225.71,
+   104.3
+  ],
+  "k": 141.66,
+  "aging_scale": 1.4383,
+  "record": []
+ },
+ {
+  "team": "Albuquerque",
+  "name": "Dennis Rodriguez",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.7774,
+   "trust_stats": 0.845,
+   "offense_weight": 0.3793,
+   "patience": 0.6055,
+   "loyalty": 0.6017,
+   "risk": 0.6262,
+   "skill": 0.5886,
+   "scouting": 0.2799
+  },
+  "tier_offsets": [
+   374.86,
+   283.55,
+   184.37,
+   127.14
+  ],
+  "k": 181.56,
+  "aging_scale": 1.2509,
+  "record": []
+ },
+ {
+  "team": "Phoenix",
+  "name": "Bryant Mueller",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8285,
+   "trust_stats": 0.5474,
+   "offense_weight": 0.3829,
+   "patience": 0.6041,
+   "loyalty": 0.1048,
+   "risk": 0.7716,
+   "skill": 0.2089,
+   "scouting": 0.3873
+  },
+  "tier_offsets": [
+   358.14,
+   278.31,
+   196.47,
+   139.93
+  ],
+  "k": 187.38,
+  "aging_scale": 0.897,
+  "record": []
+ },
+ {
+  "team": "Portland",
+  "name": "Pedro Martin",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.082,
+   "trust_stats": 0.0939,
+   "offense_weight": 0.3982,
+   "patience": 0.3847,
+   "loyalty": 0.7258,
+   "risk": 0.2464,
+   "skill": 0.5762,
+   "scouting": 0.4503
+  },
+  "tier_offsets": [
+   358.81,
+   270.35,
+   186.22,
+   132.15
+  ],
+  "k": 128.48,
+  "aging_scale": 1.166,
+  "record": []
+ },
+ {
+  "team": "Wichita",
+  "name": "Douglas Kenney",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.9107,
+   "trust_stats": 0.6654,
+   "offense_weight": 0.3223,
+   "patience": 0.1896,
+   "loyalty": 0.5167,
+   "risk": 0.0587,
+   "skill": 0.7242,
+   "scouting": 0.7662
+  },
+  "tier_offsets": [
+   362.96,
+   279.79,
+   188.35,
+   123.18
+  ],
+  "k": 102.21,
+  "aging_scale": 1.0522,
+  "record": []
+ },
+ {
+  "team": "Columbus",
+  "name": "Curtis Barrett",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.4377,
+   "trust_stats": 0.7036,
+   "offense_weight": 0.6465,
+   "patience": 0.9735,
+   "loyalty": 0.6002,
+   "risk": 0.4308,
+   "skill": 0.4817,
+   "scouting": 0.5394
+  },
+  "tier_offsets": [
+   372.24,
+   270.21,
+   183.44,
+   122.1
+  ],
+  "k": 333.75,
+  "aging_scale": 1.1765,
+  "record": []
+ },
+ {
+  "team": "Mississippi",
+  "name": "Leonard Greene",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8076,
+   "trust_stats": 0.2129,
+   "offense_weight": 0.6828,
+   "patience": 0.9731,
+   "loyalty": 0.6731,
+   "risk": 0.0363,
+   "skill": 0.8423,
+   "scouting": 0.6306
+  },
+  "tier_offsets": [
+   364.19,
+   273.6,
+   192.11,
+   125.46
+  ],
+  "k": 237.69,
+  "aging_scale": 1.1025,
+  "record": []
+ },
+ {
+  "team": "Dayton",
+  "name": "Dennis Murray",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.1712,
+   "trust_stats": 0.7963,
+   "offense_weight": 0.6933,
+   "patience": 0.5905,
+   "loyalty": 0.7489,
+   "risk": 0.1188,
+   "skill": 0.5345,
+   "scouting": 0.0649
+  },
+  "tier_offsets": [
+   361.86,
+   267.61,
+   189.07,
+   121.64
+  ],
+  "k": 120.6,
+  "aging_scale": 1.134,
+  "record": []
+ },
+ {
+  "team": "Grand Rapids",
+  "name": "Michael Mason",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.4536,
+   "trust_stats": 0.0181,
+   "offense_weight": 0.6204,
+   "patience": 0.2216,
+   "loyalty": 0.433,
+   "risk": 0.8616,
+   "skill": 0.7098,
+   "scouting": 0.9038
+  },
+  "tier_offsets": [
+   367.98,
+   267.46,
+   183.54,
+   124.03
+  ],
+  "k": 83.91,
+  "aging_scale": 0.8574,
+  "record": []
+ },
+ {
+  "team": "Brooklyn",
+  "name": "Joseph Salcedo",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.1749,
+   "trust_stats": 0.6067,
+   "offense_weight": 0.4058,
+   "patience": 0.5896,
+   "loyalty": 0.7297,
+   "risk": 0.6992,
+   "skill": 0.4743,
+   "scouting": 0.4228
+  },
+  "tier_offsets": [
+   380.62,
+   290.65,
+   179.35,
+   122.17
+  ],
+  "k": 141.26,
+  "aging_scale": 1.2268,
+  "record": []
+ },
+ {
+  "team": "Billings",
+  "name": "Stephen Quinn",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.6567,
+   "trust_stats": 0.097,
+   "offense_weight": 0.6777,
+   "patience": 0.0362,
+   "loyalty": 0.8982,
+   "risk": 0.7217,
+   "skill": 0.2169,
+   "scouting": 0.7162
+  },
+  "tier_offsets": [
+   373.01,
+   294.72,
+   201.47,
+   105.29
+  ],
+  "k": 28.56,
+  "aging_scale": 1.1553,
+  "record": []
+ },
+ {
+  "team": "Dallas",
+  "name": "Lance Moore",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.2741,
+   "trust_stats": 0.5755,
+   "offense_weight": 0.3671,
+   "patience": 0.0486,
+   "loyalty": 0.1971,
+   "risk": 0.3495,
+   "skill": 0.5632,
+   "scouting": 0.6685
+  },
+  "tier_offsets": [
+   361.03,
+   287.15,
+   207.07,
+   126.52
+  ],
+  "k": 76.83,
+  "aging_scale": 1.2361,
+  "record": []
+ },
+ {
+  "team": "Long Island",
+  "name": "Clara Reilly",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.631,
+   "trust_stats": 0.1308,
+   "offense_weight": 0.5426,
+   "patience": 0.7107,
+   "loyalty": 0.0989,
+   "risk": 0.5247,
+   "skill": 0.6116,
+   "scouting": 0.3389
+  },
+  "tier_offsets": [
+   366.81,
+   258.91,
+   192.03,
+   137.36
+  ],
+  "k": 189.73,
+  "aging_scale": 0.8921,
+  "record": []
+ },
+ {
+  "team": "Atlantic City",
+  "name": "Samual Crespo",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.6708,
+   "trust_stats": 0.3981,
+   "offense_weight": 0.4389,
+   "patience": 0.9142,
+   "loyalty": 0.7749,
+   "risk": 0.5751,
+   "skill": 0.8271,
+   "scouting": 0.1097
+  },
+  "tier_offsets": [
+   360.84,
+   274.14,
+   192.57,
+   119.23
+  ],
+  "k": 217.1,
+  "aging_scale": 1.0257,
+  "record": []
+ },
+ {
+  "team": "Cincinnati",
+  "name": "Cecilia Ruiz",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.6135,
+   "trust_stats": 0.8391,
+   "offense_weight": 0.3455,
+   "patience": 0.2024,
+   "loyalty": 0.1345,
+   "risk": 0.9295,
+   "skill": 0.7079,
+   "scouting": 0.2821
+  },
+  "tier_offsets": [
+   370.62,
+   269.06,
+   192.43,
+   112.53
+  ],
+  "k": 77.56,
+  "aging_scale": 1.0631,
+  "record": []
+ },
+ {
+  "team": "San Antonio",
+  "name": "Douglas Dunham",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.7154,
+   "trust_stats": 0.9022,
+   "offense_weight": 0.5041,
+   "patience": 0.5,
+   "loyalty": 0.7161,
+   "risk": 0.6406,
+   "skill": 0.8764,
+   "scouting": 0.3387
+  },
+  "tier_offsets": [
+   369.72,
+   268.8,
+   189.41,
+   120.61
+  ],
+  "k": 141.71,
+  "aging_scale": 1.0291,
+  "record": []
+ },
+ {
+  "team": "Orlando",
+  "name": "Ann Smith",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8355,
+   "trust_stats": 0.3219,
+   "offense_weight": 0.5132,
+   "patience": 0.1876,
+   "loyalty": 0.5523,
+   "risk": 0.4181,
+   "skill": 0.3431,
+   "scouting": 0.2759
+  },
+  "tier_offsets": [
+   375.01,
+   269.89,
+   187.72,
+   129.72
+  ],
+  "k": 78.38,
+  "aging_scale": 1.227,
+  "record": []
+ },
+ {
+  "team": "Sacramento",
+  "name": "Leon Jackson",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.9072,
+   "trust_stats": 0.0257,
+   "offense_weight": 0.3576,
+   "patience": 0.1054,
+   "loyalty": 0.6784,
+   "risk": 0.6636,
+   "skill": 0.157,
+   "scouting": 0.7053
+  },
+  "tier_offsets": [
+   374.67,
+   265.69,
+   239.18,
+   151.02
+  ],
+  "k": 57.23,
+  "aging_scale": 0.8159,
+  "record": []
+ },
+ {
+  "team": "Chicago",
+  "name": "Stephen Hopson",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.7083,
+   "trust_stats": 0.3349,
+   "offense_weight": 0.5773,
+   "patience": 0.5754,
+   "loyalty": 0.2499,
+   "risk": 0.9186,
+   "skill": 0.8009,
+   "scouting": 0.776
+  },
+  "tier_offsets": [
+   367.63,
+   270.18,
+   184.15,
+   121.96
+  ],
+  "k": 162.36,
+  "aging_scale": 0.9648,
+  "record": []
+ },
+ {
+  "team": "Spokane",
+  "name": "Charles Harrington",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.7411,
+   "trust_stats": 0.5104,
+   "offense_weight": 0.3363,
+   "patience": 0.5495,
+   "loyalty": 0.2652,
+   "risk": 0.7103,
+   "skill": 0.321,
+   "scouting": 0.5336
+  },
+  "tier_offsets": [
+   361.28,
+   274.74,
+   201.57,
+   118.19
+  ],
+  "k": 95.83,
+  "aging_scale": 0.5774,
+  "record": []
+ },
+ {
+  "team": "Memphis",
+  "name": "Wesley Hull",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.9276,
+   "trust_stats": 0.4715,
+   "offense_weight": 0.4463,
+   "patience": 0.1489,
+   "loyalty": 0.3455,
+   "risk": 0.8762,
+   "skill": 0.8178,
+   "scouting": 0.1522
+  },
+  "tier_offsets": [
+   364.75,
+   277.46,
+   188.06,
+   123.94
+  ],
+  "k": 89.33,
+  "aging_scale": 1.0001,
+  "record": []
+ },
+ {
+  "team": "Hawaii",
+  "name": "Gladys Castillo",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.067,
+   "trust_stats": 0.7629,
+   "offense_weight": 0.3903,
+   "patience": 0.0958,
+   "loyalty": 0.7885,
+   "risk": 0.727,
+   "skill": 0.7139,
+   "scouting": 0.0217
+  },
+  "tier_offsets": [
+   367.03,
+   266.62,
+   191.7,
+   122.02
+  ],
+  "k": 79.73,
+  "aging_scale": 0.9956,
+  "record": []
+ },
+ {
+  "team": "WB Scranton",
+  "name": "Frank Tenney",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.4384,
+   "trust_stats": 0.6848,
+   "offense_weight": 0.3956,
+   "patience": 0.7491,
+   "loyalty": 0.4609,
+   "risk": 0.7424,
+   "skill": 0.9212,
+   "scouting": 0.6388
+  },
+  "tier_offsets": [
+   365.84,
+   270.8,
+   188.03,
+   121.98
+  ],
+  "k": 226.69,
+  "aging_scale": 0.9628,
+  "record": []
+ },
+ {
+  "team": "Richmond",
+  "name": "Ramona Lombardi",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.3122,
+   "trust_stats": 0.8634,
+   "offense_weight": 0.3374,
+   "patience": 0.4608,
+   "loyalty": 0.9699,
+   "risk": 0.8692,
+   "skill": 0.3987,
+   "scouting": 0.1961
+  },
+  "tier_offsets": [
+   384.32,
+   284.59,
+   159.98,
+   127.51
+  ],
+  "k": 194.85,
+  "aging_scale": 0.9031,
+  "record": []
+ },
+ {
+  "team": "Miami",
+  "name": "Mary Miles",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.9894,
+   "trust_stats": 0.735,
+   "offense_weight": 0.5099,
+   "patience": 0.479,
+   "loyalty": 0.0307,
+   "risk": 0.5551,
+   "skill": 0.0396,
+   "scouting": 0.1687
+  },
+  "tier_offsets": [
+   338.25,
+   247.66,
+   229.21,
+   94.82
+  ],
+  "k": 636.75,
+  "aging_scale": 1.155,
+  "record": []
+ },
+ {
+  "team": "Trenton",
+  "name": "Corey Dupree",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.6727,
+   "trust_stats": 0.9419,
+   "offense_weight": 0.5371,
+   "patience": 0.2164,
+   "loyalty": 0.9403,
+   "risk": 0.7361,
+   "skill": 0.492,
+   "scouting": 0.8677
+  },
+  "tier_offsets": [
+   368.59,
+   274.68,
+   173.44,
+   117.75
+  ],
+  "k": 147.75,
+  "aging_scale": 0.828,
+  "record": []
+ },
+ {
+  "team": "Tucson",
+  "name": "Lamar Schofield",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.5245,
+   "trust_stats": 0.3758,
+   "offense_weight": 0.697,
+   "patience": 0.0413,
+   "loyalty": 0.754,
+   "risk": 0.1449,
+   "skill": 0.8992,
+   "scouting": 0.1617
+  },
+  "tier_offsets": [
+   366.05,
+   273.29,
+   186.29,
+   123.9
+  ],
+  "k": 84.14,
+  "aging_scale": 1.0335,
+  "record": []
+ },
+ {
+  "team": "Oakland",
+  "name": "Claire Stevens",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0316,
+   "trust_stats": 0.2984,
+   "offense_weight": 0.5421,
+   "patience": 0.6594,
+   "loyalty": 0.9986,
+   "risk": 0.9604,
+   "skill": 0.7156,
+   "scouting": 0.0099
+  },
+  "tier_offsets": [
+   373.74,
+   278.58,
+   183.31,
+   131.86
+  ],
+  "k": 232.55,
+  "aging_scale": 0.9906,
+  "record": []
+ },
+ {
+  "team": "Baton Rouge",
+  "name": "Andres Noland",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.7448,
+   "trust_stats": 0.1098,
+   "offense_weight": 0.5554,
+   "patience": 0.4452,
+   "loyalty": 0.574,
+   "risk": 0.1132,
+   "skill": 0.7332,
+   "scouting": 0.3057
+  },
+  "tier_offsets": [
+   361.41,
+   262.5,
+   196.76,
+   115.11
+  ],
+  "k": 209.35,
+  "aging_scale": 0.9197,
+  "record": []
+ },
+ {
+  "team": "Bakersfield",
+  "name": "Brian White",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0216,
+   "trust_stats": 0.7993,
+   "offense_weight": 0.4791,
+   "patience": 0.3259,
+   "loyalty": 0.7122,
+   "risk": 0.6643,
+   "skill": 0.4546,
+   "scouting": 0.2057
+  },
+  "tier_offsets": [
+   367.49,
+   255.74,
+   180.13,
+   142.89
+  ],
+  "k": 183.08,
+  "aging_scale": 0.5091,
+  "record": []
+ },
+ {
+  "team": "New Orleans",
+  "name": "Ernest Eller",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.3792,
+   "trust_stats": 0.924,
+   "offense_weight": 0.4631,
+   "patience": 0.5286,
+   "loyalty": 0.0858,
+   "risk": 0.227,
+   "skill": 0.1811,
+   "scouting": 0.626
+  },
+  "tier_offsets": [
+   360.78,
+   302.8,
+   194.93,
+   114.02
+  ],
+  "k": 66.64,
+  "aging_scale": 1.0923,
+  "record": []
+ },
+ {
+  "team": "Milwaukee",
+  "name": "William Bartley",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8101,
+   "trust_stats": 0.6771,
+   "offense_weight": 0.3299,
+   "patience": 0.9628,
+   "loyalty": 0.8282,
+   "risk": 0.5658,
+   "skill": 0.0295,
+   "scouting": 0.5845
+  },
+  "tier_offsets": [
+   330.22,
+   251.24,
+   197.67,
+   103.74
+  ],
+  "k": 345.02,
+  "aging_scale": 0.747,
+  "record": []
+ },
+ {
+  "team": "Philadelphia",
+  "name": "Justin Robey",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.4044,
+   "trust_stats": 0.9349,
+   "offense_weight": 0.4367,
+   "patience": 0.2156,
+   "loyalty": 0.6658,
+   "risk": 0.8233,
+   "skill": 0.5802,
+   "scouting": 0.0537
+  },
+  "tier_offsets": [
+   371.51,
+   267.86,
+   179.21,
+   121.12
+  ],
+  "k": 88.6,
+  "aging_scale": 0.9119,
+  "record": []
+ },
+ {
+  "team": "Montgomery",
+  "name": "Eugene Loving",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8155,
+   "trust_stats": 0.8204,
+   "offense_weight": 0.5526,
+   "patience": 0.9464,
+   "loyalty": 0.3746,
+   "risk": 0.4934,
+   "skill": 0.3044,
+   "scouting": 0.8622
+  },
+  "tier_offsets": [
+   346.0,
+   267.77,
+   209.28,
+   151.31
+  ],
+  "k": 213.09,
+  "aging_scale": 1.2629,
+  "record": []
+ },
+ {
+  "team": "Colo Springs",
+  "name": "Stephanie Miller",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.1959,
+   "trust_stats": 0.1524,
+   "offense_weight": 0.4379,
+   "patience": 0.5303,
+   "loyalty": 0.9148,
+   "risk": 0.1509,
+   "skill": 0.4571,
+   "scouting": 0.7319
+  },
+  "tier_offsets": [
+   369.57,
+   289.59,
+   166.08,
+   96.53
+  ],
+  "k": 226.88,
+  "aging_scale": 1.1011,
+  "record": []
+ },
+ {
+  "team": "Atlanta",
+  "name": "Joanne Thompson",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.726,
+   "trust_stats": 0.4367,
+   "offense_weight": 0.3165,
+   "patience": 0.643,
+   "loyalty": 0.0098,
+   "risk": 0.3538,
+   "skill": 0.4036,
+   "scouting": 0.9008
+  },
+  "tier_offsets": [
+   349.38,
+   245.48,
+   187.48,
+   83.42
+  ],
+  "k": 159.83,
+  "aging_scale": 1.2284,
+  "record": []
+ },
+ {
+  "team": "Ft. Wayne",
+  "name": "Nicholas Olson",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.9316,
+   "trust_stats": 0.8526,
+   "offense_weight": 0.4397,
+   "patience": 0.6559,
+   "loyalty": 0.7176,
+   "risk": 0.2362,
+   "skill": 0.5519,
+   "scouting": 0.5001
+  },
+  "tier_offsets": [
+   349.18,
+   266.81,
+   186.93,
+   130.89
+  ],
+  "k": 126.46,
+  "aging_scale": 1.0076,
+  "record": []
+ },
+ {
+  "team": "Annapolis",
+  "name": "William Monaco",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.3999,
+   "trust_stats": 0.2985,
+   "offense_weight": 0.5268,
+   "patience": 0.7996,
+   "loyalty": 0.0951,
+   "risk": 0.2578,
+   "skill": 0.6996,
+   "scouting": 0.6288
+  },
+  "tier_offsets": [
+   368.09,
+   276.43,
+   193.07,
+   131.28
+  ],
+  "k": 267.56,
+  "aging_scale": 0.9217,
+  "record": []
+ },
+ {
+  "team": "Las Vegas",
+  "name": "Floyd Dibble",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.7579,
+   "trust_stats": 0.9272,
+   "offense_weight": 0.438,
+   "patience": 0.5697,
+   "loyalty": 0.5643,
+   "risk": 0.6133,
+   "skill": 0.4087,
+   "scouting": 0.4276
+  },
+  "tier_offsets": [
+   360.1,
+   283.27,
+   167.8,
+   116.58
+  ],
+  "k": 117.26,
+  "aging_scale": 0.8199,
+  "record": []
+ },
+ {
+  "team": "Huntington",
+  "name": "Jerald Rojas",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.6582,
+   "trust_stats": 0.9174,
+   "offense_weight": 0.6445,
+   "patience": 0.714,
+   "loyalty": 0.804,
+   "risk": 0.5052,
+   "skill": 0.946,
+   "scouting": 0.7226
+  },
+  "tier_offsets": [
+   366.19,
+   272.31,
+   190.13,
+   122.38
+  ],
+  "k": 200.23,
+  "aging_scale": 0.9943,
+  "record": []
+ },
+ {
+  "team": "Salt Lake City",
+  "name": "James Young",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.1958,
+   "trust_stats": 0.0284,
+   "offense_weight": 0.4463,
+   "patience": 0.8523,
+   "loyalty": 0.7763,
+   "risk": 0.5871,
+   "skill": 0.7137,
+   "scouting": 0.2717
+  },
+  "tier_offsets": [
+   365.46,
+   273.3,
+   193.45,
+   130.64
+  ],
+  "k": 249.32,
+  "aging_scale": 1.0468,
+  "record": []
+ },
+ {
+  "team": "San Francisco",
+  "name": "Tomas Pierson",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.3073,
+   "trust_stats": 0.042,
+   "offense_weight": 0.3108,
+   "patience": 0.4038,
+   "loyalty": 0.4641,
+   "risk": 0.5392,
+   "skill": 0.0978,
+   "scouting": 0.0931
+  },
+  "tier_offsets": [
+   333.46,
+   290.01,
+   177.56,
+   169.79
+  ],
+  "k": 446.01,
+  "aging_scale": 1.1023,
+  "record": []
+ },
+ {
+  "team": "Green Bay",
+  "name": "Adam Ward",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.115,
+   "trust_stats": 0.5709,
+   "offense_weight": 0.389,
+   "patience": 0.4023,
+   "loyalty": 0.3023,
+   "risk": 0.2033,
+   "skill": 0.8943,
+   "scouting": 0.3556
+  },
+  "tier_offsets": [
+   362.16,
+   272.62,
+   184.78,
+   126.27
+  ],
+  "k": 152.44,
+  "aging_scale": 1.0317,
+  "record": []
+ },
+ {
+  "team": "Jacksonville",
+  "name": "Anthony Green",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8855,
+   "trust_stats": 0.5851,
+   "offense_weight": 0.5325,
+   "patience": 0.5546,
+   "loyalty": 0.5161,
+   "risk": 0.1464,
+   "skill": 0.0244,
+   "scouting": 0.3382
+  },
+  "tier_offsets": [
+   361.09,
+   252.18,
+   205.39,
+   85.23
+  ],
+  "k": 208.65,
+  "aging_scale": 1.2092,
+  "record": []
+ },
+ {
+  "team": "Omaha",
+  "name": "Lisa Kirk",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.6868,
+   "trust_stats": 0.7626,
+   "offense_weight": 0.5046,
+   "patience": 0.6448,
+   "loyalty": 0.4536,
+   "risk": 0.5005,
+   "skill": 0.2894,
+   "scouting": 0.6702
+  },
+  "tier_offsets": [
+   385.65,
+   293.08,
+   182.09,
+   118.01
+  ],
+  "k": 232.62,
+  "aging_scale": 0.8263,
+  "record": []
+ },
+ {
+  "team": "Tampa Bay",
+  "name": "Matthew Dodson",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8687,
+   "trust_stats": 0.6708,
+   "offense_weight": 0.3534,
+   "patience": 0.4149,
+   "loyalty": 0.5227,
+   "risk": 0.4159,
+   "skill": 0.1657,
+   "scouting": 0.3169
+  },
+  "tier_offsets": [
+   360.7,
+   269.77,
+   182.64,
+   113.1
+  ],
+  "k": 41.66,
+  "aging_scale": 1.0174,
+  "record": []
+ },
+ {
+  "team": "S. Dakota",
+  "name": "Danielle Ames",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.3235,
+   "trust_stats": 0.6863,
+   "offense_weight": 0.6257,
+   "patience": 0.6169,
+   "loyalty": 0.439,
+   "risk": 0.6205,
+   "skill": 0.8233,
+   "scouting": 0.6625
+  },
+  "tier_offsets": [
+   369.6,
+   271.57,
+   194.29,
+   131.4
+  ],
+  "k": 141.9,
+  "aging_scale": 1.073,
+  "record": []
+ },
+ {
+  "team": "Charlotte",
+  "name": "Thomas Stamps",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.6953,
+   "trust_stats": 0.0361,
+   "offense_weight": 0.6581,
+   "patience": 0.6519,
+   "loyalty": 0.2511,
+   "risk": 0.8175,
+   "skill": 0.3369,
+   "scouting": 0.5457
+  },
+  "tier_offsets": [
+   369.61,
+   263.52,
+   173.93,
+   152.34
+  ],
+  "k": 133.51,
+  "aging_scale": 1.1224,
+  "record": []
+ },
+ {
+  "team": "Denver",
+  "name": "Kevin Montgomery",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.4774,
+   "trust_stats": 0.6839,
+   "offense_weight": 0.548,
+   "patience": 0.8361,
+   "loyalty": 0.2299,
+   "risk": 0.7321,
+   "skill": 0.0942,
+   "scouting": 0.1864
+  },
+  "tier_offsets": [
+   379.31,
+   284.83,
+   199.32,
+   135.26
+  ],
+  "k": 753.43,
+  "aging_scale": 1.0259,
+  "record": []
+ },
+ {
+  "team": "Ann Arbor",
+  "name": "Donald Fleming",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.2446,
+   "trust_stats": 0.2165,
+   "offense_weight": 0.5459,
+   "patience": 0.7681,
+   "loyalty": 0.2794,
+   "risk": 0.7865,
+   "skill": 0.3725,
+   "scouting": 0.0318
+  },
+  "tier_offsets": [
+   383.92,
+   283.05,
+   196.61,
+   114.08
+  ],
+  "k": 554.56,
+  "aging_scale": 0.9231,
+  "record": []
+ },
+ {
+  "team": "Toledo",
+  "name": "Eugene Harris",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.5849,
+   "trust_stats": 0.2807,
+   "offense_weight": 0.6477,
+   "patience": 0.8036,
+   "loyalty": 0.2412,
+   "risk": 0.316,
+   "skill": 0.6797,
+   "scouting": 0.9539
+  },
+  "tier_offsets": [
+   350.1,
+   275.05,
+   187.36,
+   116.51
+  ],
+  "k": 229.73,
+  "aging_scale": 0.9929,
+  "record": []
+ },
+ {
+  "team": "Indianapolis",
+  "name": "David Stone",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.505,
+   "trust_stats": 0.7324,
+   "offense_weight": 0.5512,
+   "patience": 0.7323,
+   "loyalty": 0.0461,
+   "risk": 0.7821,
+   "skill": 0.3258,
+   "scouting": 0.4644
+  },
+  "tier_offsets": [
+   368.58,
+   278.17,
+   216.67,
+   135.39
+  ],
+  "k": 146.54,
+  "aging_scale": 0.7987,
+  "record": []
+ },
+ {
+  "team": "Portland, ME",
+  "name": "William Norris",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0617,
+   "trust_stats": 0.798,
+   "offense_weight": 0.318,
+   "patience": 0.0628,
+   "loyalty": 0.6788,
+   "risk": 0.5054,
+   "skill": 0.0812,
+   "scouting": 0.5405
+  },
+  "tier_offsets": [
+   382.98,
+   273.61,
+   208.92,
+   131.57
+  ],
+  "k": 45.26,
+  "aging_scale": 1.0666,
+  "record": []
+ },
+ {
+  "team": "Des Moines",
+  "name": "Robin Dickinson",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.4038,
+   "trust_stats": 0.1419,
+   "offense_weight": 0.3922,
+   "patience": 0.2724,
+   "loyalty": 0.6431,
+   "risk": 0.3802,
+   "skill": 0.664,
+   "scouting": 0.5191
+  },
+  "tier_offsets": [
+   363.49,
+   276.42,
+   181.58,
+   126.39
+  ],
+  "k": 89.89,
+  "aging_scale": 1.1298,
+  "record": []
+ },
+ {
+  "team": "Austin",
+  "name": "Kevin Cole",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.2428,
+   "trust_stats": 0.5289,
+   "offense_weight": 0.4447,
+   "patience": 0.2711,
+   "loyalty": 0.7846,
+   "risk": 0.9764,
+   "skill": 0.0022,
+   "scouting": 0.7699
+  },
+  "tier_offsets": [
+   392.05,
+   285.13,
+   203.01,
+   136.6
+  ],
+  "k": 49.08,
+  "aging_scale": 1.0411,
+  "record": []
+ },
+ {
+  "team": "Rhode Island",
+  "name": "Helen Hollingsworth",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.9329,
+   "trust_stats": 0.0768,
+   "offense_weight": 0.6572,
+   "patience": 0.7616,
+   "loyalty": 0.4228,
+   "risk": 0.4771,
+   "skill": 0.4428,
+   "scouting": 0.1573
+  },
+  "tier_offsets": [
+   369.98,
+   272.22,
+   178.07,
+   101.06
+  ],
+  "k": 292.67,
+  "aging_scale": 1.0446,
+  "record": []
+ },
+ {
+  "team": "New Jersey",
+  "name": "Kimberly Thurman",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.9931,
+   "trust_stats": 0.085,
+   "offense_weight": 0.3542,
+   "patience": 0.5661,
+   "loyalty": 0.2558,
+   "risk": 0.8431,
+   "skill": 0.1206,
+   "scouting": 0.944
+  },
+  "tier_offsets": [
+   361.24,
+   284.8,
+   166.6,
+   93.39
+  ],
+  "k": 681.04,
+  "aging_scale": 1.0844,
+  "record": []
+ },
+ {
+  "team": "Akron",
+  "name": "Eddy Olson",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.5156,
+   "trust_stats": 0.0665,
+   "offense_weight": 0.3817,
+   "patience": 0.4119,
+   "loyalty": 0.8413,
+   "risk": 0.5235,
+   "skill": 0.302,
+   "scouting": 0.652
+  },
+  "tier_offsets": [
+   369.19,
+   277.7,
+   199.97,
+   154.71
+  ],
+  "k": 170.08,
+  "aging_scale": 1.2585,
+  "record": []
+ },
+ {
+  "team": "Fargo",
+  "name": "Richard Morrow",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.5215,
+   "trust_stats": 0.5739,
+   "offense_weight": 0.3367,
+   "patience": 0.8048,
+   "loyalty": 0.2702,
+   "risk": 0.5103,
+   "skill": 0.1126,
+   "scouting": 0.5698
+  },
+  "tier_offsets": [
+   380.98,
+   274.98,
+   178.77,
+   147.82
+  ],
+  "k": 66.52,
+  "aging_scale": 1.0262,
+  "record": []
+ },
+ {
+  "team": "Cleveland",
+  "name": "Lawrence Saxon",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.3887,
+   "trust_stats": 0.3794,
+   "offense_weight": 0.5636,
+   "patience": 0.2347,
+   "loyalty": 0.7805,
+   "risk": 0.8237,
+   "skill": 0.1408,
+   "scouting": 0.3813
+  },
+  "tier_offsets": [
+   400.55,
+   240.68,
+   195.45,
+   129.1
+  ],
+  "k": 193.75,
+  "aging_scale": 0.9062,
+  "record": []
+ },
+ {
+  "team": "Kansas City",
+  "name": "Thomas Schmidt",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.5107,
+   "trust_stats": 0.9133,
+   "offense_weight": 0.4072,
+   "patience": 0.4043,
+   "loyalty": 0.535,
+   "risk": 0.6233,
+   "skill": 0.3436,
+   "scouting": 0.3922
+  },
+  "tier_offsets": [
+   365.77,
+   256.03,
+   183.1,
+   97.98
+  ],
+  "k": 98.98,
+  "aging_scale": 1.1714,
+  "record": []
+ },
+ {
+  "team": "West Virginia",
+  "name": "Joann Connors",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.2776,
+   "trust_stats": 0.3158,
+   "offense_weight": 0.4006,
+   "patience": 0.1572,
+   "loyalty": 0.8002,
+   "risk": 0.6526,
+   "skill": 0.6997,
+   "scouting": 0.2864
+  },
+  "tier_offsets": [
+   366.51,
+   273.54,
+   203.34,
+   121.59
+  ],
+  "k": 130.21,
+  "aging_scale": 1.0454,
+  "record": []
+ },
+ {
+  "team": "Virginia Beach",
+  "name": "Adam Bunting",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.1002,
+   "trust_stats": 0.9482,
+   "offense_weight": 0.5247,
+   "patience": 0.6581,
+   "loyalty": 0.5335,
+   "risk": 0.6357,
+   "skill": 0.1298,
+   "scouting": 0.9882
+  },
+  "tier_offsets": [
+   368.83,
+   262.54,
+   180.33,
+   121.92
+  ],
+  "k": 177.16,
+  "aging_scale": 1.0921,
+  "record": []
+ },
+ {
+  "team": "San Jose",
+  "name": "William Washington",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.2702,
+   "trust_stats": 0.7768,
+   "offense_weight": 0.4408,
+   "patience": 0.2513,
+   "loyalty": 0.7181,
+   "risk": 0.6531,
+   "skill": 0.1018,
+   "scouting": 0.5206
+  },
+  "tier_offsets": [
+   320.65,
+   246.25,
+   143.33,
+   141.24
+  ],
+  "k": 111.57,
+  "aging_scale": 0.6315,
+  "record": []
+ },
+ {
+  "team": "El Paso",
+  "name": "William Decker",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.613,
+   "trust_stats": 0.4751,
+   "offense_weight": 0.5886,
+   "patience": 0.934,
+   "loyalty": 0.9492,
+   "risk": 0.0503,
+   "skill": 0.7118,
+   "scouting": 0.0849
+  },
+  "tier_offsets": [
+   374.36,
+   271.84,
+   194.95,
+   124.87
+  ],
+  "k": 248.95,
+  "aging_scale": 1.0198,
+  "record": []
+ },
+ {
+  "team": "Shreveport",
+  "name": "James Osorio",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.1959,
+   "trust_stats": 0.8322,
+   "offense_weight": 0.6895,
+   "patience": 0.206,
+   "loyalty": 0.2933,
+   "risk": 0.1604,
+   "skill": 0.646,
+   "scouting": 0.809
+  },
+  "tier_offsets": [
+   359.57,
+   284.93,
+   188.57,
+   121.79
+  ],
+  "k": 165.65,
+  "aging_scale": 0.8374,
+  "record": []
+ },
+ {
+  "team": "New York",
+  "name": "Etta Hicks",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.4628,
+   "trust_stats": 0.5252,
+   "offense_weight": 0.6051,
+   "patience": 0.008,
+   "loyalty": 0.5169,
+   "risk": 0.8725,
+   "skill": 0.7802,
+   "scouting": 0.9305
+  },
+  "tier_offsets": [
+   367.43,
+   266.59,
+   187.25,
+   125.84
+  ],
+  "k": 79.7,
+  "aging_scale": 0.9379,
+  "record": []
+ },
+ {
+  "team": "Springfield",
+  "name": "Christine Haynes",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.5047,
+   "trust_stats": 0.5476,
+   "offense_weight": 0.6769,
+   "patience": 0.9783,
+   "loyalty": 0.873,
+   "risk": 0.7551,
+   "skill": 0.9541,
+   "scouting": 0.7844
+  },
+  "tier_offsets": [
+   366.11,
+   271.75,
+   189.31,
+   124.08
+  ],
+  "k": 288.59,
+  "aging_scale": 1.0188,
+  "record": []
+ },
+ {
+  "team": "Fresno",
+  "name": "Brenda Casteel",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.1477,
+   "trust_stats": 0.849,
+   "offense_weight": 0.6245,
+   "patience": 0.5224,
+   "loyalty": 0.0104,
+   "risk": 0.8052,
+   "skill": 0.1457,
+   "scouting": 0.5082
+  },
+  "tier_offsets": [
+   345.34,
+   282.7,
+   209.36,
+   111.33
+  ],
+  "k": 36.84,
+  "aging_scale": 1.2296,
+  "record": []
+ },
+ {
+  "team": "Madison",
+  "name": "Ignacio Kinsey",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.6437,
+   "trust_stats": 0.1775,
+   "offense_weight": 0.4365,
+   "patience": 0.4766,
+   "loyalty": 0.9991,
+   "risk": 0.218,
+   "skill": 0.0318,
+   "scouting": 0.0592
+  },
+  "tier_offsets": [
+   363.35,
+   226.64,
+   163.68,
+   158.22
+  ],
+  "k": 274.96,
+  "aging_scale": 0.624,
+  "record": []
+ },
+ {
+  "team": "Baltimore",
+  "name": "Melvin Stroud",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8044,
+   "trust_stats": 0.7881,
+   "offense_weight": 0.6569,
+   "patience": 0.1014,
+   "loyalty": 0.6933,
+   "risk": 0.6265,
+   "skill": 0.2221,
+   "scouting": 0.499
+  },
+  "tier_offsets": [
+   370.77,
+   277.23,
+   206.11,
+   87.99
+  ],
+  "k": 99.25,
+  "aging_scale": 0.6113,
+  "record": []
+ },
+ {
+  "team": "Pittsburgh",
+  "name": "Jonathon Kidd",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0057,
+   "trust_stats": 0.1892,
+   "offense_weight": 0.549,
+   "patience": 0.7687,
+   "loyalty": 0.7853,
+   "risk": 0.2125,
+   "skill": 0.4816,
+   "scouting": 0.7895
+  },
+  "tier_offsets": [
+   367.69,
+   270.87,
+   209.29,
+   109.88
+  ],
+  "k": 241.98,
+  "aging_scale": 1.1032,
+  "record": []
+ },
+ {
+  "team": "Charleston",
+  "name": "Michael Massey",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.1073,
+   "trust_stats": 0.9549,
+   "offense_weight": 0.6004,
+   "patience": 0.9953,
+   "loyalty": 0.2394,
+   "risk": 0.0345,
+   "skill": 0.9695,
+   "scouting": 0.4372
+  },
+  "tier_offsets": [
+   366.05,
+   272.14,
+   188.75,
+   122.27
+  ],
+  "k": 296.26,
+  "aging_scale": 0.9941,
+  "record": []
+ },
+ {
+  "team": "Lexington",
+  "name": "Heath Yang",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.2079,
+   "trust_stats": 0.0019,
+   "offense_weight": 0.3979,
+   "patience": 0.3952,
+   "loyalty": 0.5169,
+   "risk": 0.1764,
+   "skill": 0.574,
+   "scouting": 0.2105
+  },
+  "tier_offsets": [
+   351.27,
+   262.78,
+   183.62,
+   137.87
+  ],
+  "k": 154.49,
+  "aging_scale": 1.0587,
+  "record": []
+ },
+ {
+  "team": "Boston",
+  "name": "Donald Garcia",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8257,
+   "trust_stats": 0.5214,
+   "offense_weight": 0.5915,
+   "patience": 0.0901,
+   "loyalty": 0.8831,
+   "risk": 0.7584,
+   "skill": 0.622,
+   "scouting": 0.7879
+  },
+  "tier_offsets": [
+   358.85,
+   277.13,
+   181.69,
+   129.49
+  ],
+  "k": 67.83,
+  "aging_scale": 0.8561,
+  "record": []
+ },
+ {
+  "team": "Santa Fe",
+  "name": "Kenneth Heinrich",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8794,
+   "trust_stats": 0.2479,
+   "offense_weight": 0.566,
+   "patience": 0.7607,
+   "loyalty": 0.9603,
+   "risk": 0.2614,
+   "skill": 0.3994,
+   "scouting": 0.7949
+  },
+  "tier_offsets": [
+   354.07,
+   277.65,
+   194.02,
+   126.81
+  ],
+  "k": 358.91,
+  "aging_scale": 1.0131,
+  "record": []
+ },
+ {
+  "team": "Stockton",
+  "name": "Israel Brown",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0151,
+   "trust_stats": 0.451,
+   "offense_weight": 0.434,
+   "patience": 0.6233,
+   "loyalty": 0.3646,
+   "risk": 0.078,
+   "skill": 0.6125,
+   "scouting": 0.723
+  },
+  "tier_offsets": [
+   374.94,
+   278.67,
+   193.45,
+   126.64
+  ],
+  "k": 189.23,
+  "aging_scale": 1.1353,
+  "record": []
+ },
+ {
+  "team": "Morgantown",
+  "name": "Joseph Woodruff",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.7322,
+   "trust_stats": 0.5466,
+   "offense_weight": 0.6255,
+   "patience": 0.0587,
+   "loyalty": 0.8201,
+   "risk": 0.1253,
+   "skill": 0.4238,
+   "scouting": 0.2038
+  },
+  "tier_offsets": [
+   381.64,
+   289.61,
+   176.66,
+   109.76
+  ],
+  "k": 177.62,
+  "aging_scale": 0.8496,
+  "record": []
+ },
+ {
+  "team": "Boise",
+  "name": "Patty Freeman",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.4577,
+   "trust_stats": 0.5638,
+   "offense_weight": 0.598,
+   "patience": 0.4476,
+   "loyalty": 0.9132,
+   "risk": 0.5883,
+   "skill": 0.1229,
+   "scouting": 0.678
+  },
+  "tier_offsets": [
+   363.22,
+   299.34,
+   178.2,
+   122.03
+  ],
+  "k": 108.77,
+  "aging_scale": 1.2358,
+  "record": []
+ },
+ {
+  "team": "Tulsa",
+  "name": "Joshua Stanton",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.9486,
+   "trust_stats": 0.5518,
+   "offense_weight": 0.3519,
+   "patience": 0.073,
+   "loyalty": 0.3038,
+   "risk": 0.2252,
+   "skill": 0.8063,
+   "scouting": 0.7385
+  },
+  "tier_offsets": [
+   366.1,
+   278.13,
+   185.66,
+   127.1
+  ],
+  "k": 76.53,
+  "aging_scale": 0.8966,
+  "record": []
+ },
+ {
+  "team": "S. Illinois",
+  "name": "Chris Benedict",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.9247,
+   "trust_stats": 0.0588,
+   "offense_weight": 0.6339,
+   "patience": 0.6569,
+   "loyalty": 0.9762,
+   "risk": 0.5117,
+   "skill": 0.4873,
+   "scouting": 0.1257
+  },
+  "tier_offsets": [
+   358.57,
+   277.76,
+   171.85,
+   109.71
+  ],
+  "k": 167.39,
+  "aging_scale": 0.8424,
+  "record": []
+ },
+ {
+  "team": "Manchester",
+  "name": "Kari Shelton",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.4002,
+   "trust_stats": 0.7452,
+   "offense_weight": 0.5656,
+   "patience": 0.283,
+   "loyalty": 0.1004,
+   "risk": 0.5032,
+   "skill": 0.1115,
+   "scouting": 0.8873
+  },
+  "tier_offsets": [
+   385.68,
+   295.6,
+   199.4,
+   119.25
+  ],
+  "k": 102.76,
+  "aging_scale": 1.0628,
+  "record": []
+ },
+ {
+  "team": "Connecticut",
+  "name": "Jennie Walker",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0255,
+   "trust_stats": 0.2013,
+   "offense_weight": 0.5007,
+   "patience": 0.041,
+   "loyalty": 0.2379,
+   "risk": 0.2961,
+   "skill": 0.6444,
+   "scouting": 0.3434
+  },
+  "tier_offsets": [
+   375.99,
+   266.35,
+   194.98,
+   124.33
+  ],
+  "k": 140.91,
+  "aging_scale": 0.9942,
+  "record": []
+ },
+ {
+  "team": "Delaware",
+  "name": "Timothy Jordan",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.5945,
+   "trust_stats": 0.9348,
+   "offense_weight": 0.4496,
+   "patience": 0.9759,
+   "loyalty": 0.3684,
+   "risk": 0.48,
+   "skill": 0.4161,
+   "scouting": 0.9232
+  },
+  "tier_offsets": [
+   378.92,
+   267.33,
+   209.28,
+   137.64
+  ],
+  "k": 404.8,
+  "aging_scale": 1.182,
+  "record": []
+ },
+ {
+  "team": "Louisville",
+  "name": "Deborah Harris",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0874,
+   "trust_stats": 0.3143,
+   "offense_weight": 0.571,
+   "patience": 0.6516,
+   "loyalty": 0.6445,
+   "risk": 0.1923,
+   "skill": 0.6086,
+   "scouting": 0.0752
+  },
+  "tier_offsets": [
+   375.88,
+   270.46,
+   192.0,
+   123.74
+  ],
+  "k": 120.55,
+  "aging_scale": 0.8414,
+  "record": []
+ },
+ {
+  "team": "Detroit",
+  "name": "Laurie Brannon",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0537,
+   "trust_stats": 0.7695,
+   "offense_weight": 0.5887,
+   "patience": 0.9142,
+   "loyalty": 0.5758,
+   "risk": 0.6986,
+   "skill": 0.902,
+   "scouting": 0.1409
+  },
+  "tier_offsets": [
+   366.06,
+   271.19,
+   188.16,
+   124.69
+  ],
+  "k": 256.21,
+  "aging_scale": 0.9871,
+  "record": []
+ },
+ {
+  "team": "San Diego",
+  "name": "Marie Angel",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0765,
+   "trust_stats": 0.4036,
+   "offense_weight": 0.5515,
+   "patience": 0.5801,
+   "loyalty": 0.7766,
+   "risk": 0.6612,
+   "skill": 0.9701,
+   "scouting": 0.606
+  },
+  "tier_offsets": [
+   367.07,
+   272.73,
+   188.61,
+   122.35
+  ],
+  "k": 170.17,
+  "aging_scale": 1.0016,
+  "record": []
+ },
+ {
+  "team": "Houston",
+  "name": "Vernon Tapia",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.9565,
+   "trust_stats": 0.6062,
+   "offense_weight": 0.3978,
+   "patience": 0.0185,
+   "loyalty": 0.5915,
+   "risk": 0.6434,
+   "skill": 0.7354,
+   "scouting": 0.2731
+  },
+  "tier_offsets": [
+   366.58,
+   275.95,
+   193.18,
+   131.59
+  ],
+  "k": 63.56,
+  "aging_scale": 1.1186,
+  "record": []
+ },
+ {
+  "team": "Alaska",
+  "name": "David Wong",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0613,
+   "trust_stats": 0.1452,
+   "offense_weight": 0.3378,
+   "patience": 0.0647,
+   "loyalty": 0.5958,
+   "risk": 0.1398,
+   "skill": 0.3807,
+   "scouting": 0.0346
+  },
+  "tier_offsets": [
+   354.71,
+   255.43,
+   184.71,
+   125.36
+  ],
+  "k": 16.95,
+  "aging_scale": 0.7694,
+  "record": []
+ },
+ {
+  "team": "Lincoln",
+  "name": "Dorothy Garrett",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.7742,
+   "trust_stats": 0.7058,
+   "offense_weight": 0.6289,
+   "patience": 0.4386,
+   "loyalty": 0.558,
+   "risk": 0.2122,
+   "skill": 0.4054,
+   "scouting": 0.4156
+  },
+  "tier_offsets": [
+   367.51,
+   286.05,
+   214.95,
+   142.39
+  ],
+  "k": 405.86,
+  "aging_scale": 0.951,
+  "record": []
+ },
+ {
+  "team": "Savannah",
+  "name": "Terri Davis",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.4445,
+   "trust_stats": 0.0252,
+   "offense_weight": 0.5342,
+   "patience": 0.9631,
+   "loyalty": 0.9012,
+   "risk": 0.9803,
+   "skill": 0.7842,
+   "scouting": 0.9534
+  },
+  "tier_offsets": [
+   364.75,
+   283.19,
+   181.67,
+   123.71
+  ],
+  "k": 312.04,
+  "aging_scale": 1.104,
+  "record": []
+ },
+ {
+  "team": "Reno",
+  "name": "Tony Bryant",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8288,
+   "trust_stats": 0.1605,
+   "offense_weight": 0.495,
+   "patience": 0.2722,
+   "loyalty": 0.3039,
+   "risk": 0.3993,
+   "skill": 0.5446,
+   "scouting": 0.4712
+  },
+  "tier_offsets": [
+   366.05,
+   285.08,
+   210.35,
+   124.61
+  ],
+  "k": 98.48,
+  "aging_scale": 1.022,
+  "record": []
+ },
+ {
+  "team": "Syracuse",
+  "name": "Edward Hume",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.7073,
+   "trust_stats": 0.8128,
+   "offense_weight": 0.5711,
+   "patience": 0.8842,
+   "loyalty": 0.1774,
+   "risk": 0.3343,
+   "skill": 0.0582,
+   "scouting": 0.7003
+  },
+  "tier_offsets": [
+   398.26,
+   289.59,
+   209.2,
+   106.4
+  ],
+  "k": 175.43,
+  "aging_scale": 1.2378,
+  "record": []
+ },
+ {
+  "team": "St. Louis",
+  "name": "Velma Garcia",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0889,
+   "trust_stats": 0.9204,
+   "offense_weight": 0.4275,
+   "patience": 0.6082,
+   "loyalty": 0.7708,
+   "risk": 0.7924,
+   "skill": 0.7156,
+   "scouting": 0.8934
+  },
+  "tier_offsets": [
+   364.06,
+   266.97,
+   184.17,
+   120.81
+  ],
+  "k": 164.67,
+  "aging_scale": 0.9968,
+  "record": []
+ },
+ {
+  "team": "Norman",
+  "name": "Willard German",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.9768,
+   "trust_stats": 0.7404,
+   "offense_weight": 0.5692,
+   "patience": 0.4346,
+   "loyalty": 0.2538,
+   "risk": 0.5852,
+   "skill": 0.7605,
+   "scouting": 0.5481
+  },
+  "tier_offsets": [
+   373.82,
+   259.54,
+   193.29,
+   123.26
+  ],
+  "k": 167.13,
+  "aging_scale": 1.0028,
+  "record": []
+ },
+ {
+  "team": "Toronto",
+  "name": "Alicia Smith",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.003,
+   "trust_stats": 0.711,
+   "offense_weight": 0.6369,
+   "patience": 0.6776,
+   "loyalty": 0.929,
+   "risk": 0.5783,
+   "skill": 0.4565,
+   "scouting": 0.9432
+  },
+  "tier_offsets": [
+   358.5,
+   278.92,
+   179.16,
+   130.37
+  ],
+  "k": 251.09,
+  "aging_scale": 1.0728,
+  "record": []
+ },
+ {
+  "team": "Little Rock",
+  "name": "Mckinley Burks",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0718,
+   "trust_stats": 0.3827,
+   "offense_weight": 0.5427,
+   "patience": 0.2442,
+   "loyalty": 0.4416,
+   "risk": 0.7878,
+   "skill": 0.0431,
+   "scouting": 0.8274
+  },
+  "tier_offsets": [
+   369.59,
+   238.32,
+   200.7,
+   139.26
+  ],
+  "k": 48.35,
+  "aging_scale": 0.6342,
+  "record": []
+ },
+ {
+  "team": "Arlington",
+  "name": "Sylvia Williams",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.1405,
+   "trust_stats": 0.2292,
+   "offense_weight": 0.3106,
+   "patience": 0.6151,
+   "loyalty": 0.8316,
+   "risk": 0.8534,
+   "skill": 0.7871,
+   "scouting": 0.0079
+  },
+  "tier_offsets": [
+   364.54,
+   273.59,
+   189.62,
+   123.1
+  ],
+  "k": 208.85,
+  "aging_scale": 1.0034,
+  "record": []
+ },
+ {
+  "team": "Winston-Salem",
+  "name": "Larry Bello",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.6257,
+   "trust_stats": 0.5748,
+   "offense_weight": 0.5438,
+   "patience": 0.825,
+   "loyalty": 0.8345,
+   "risk": 0.2421,
+   "skill": 0.234,
+   "scouting": 0.5791
+  },
+  "tier_offsets": [
+   360.22,
+   284.21,
+   184.03,
+   153.69
+  ],
+  "k": 223.03,
+  "aging_scale": 0.9888,
+  "record": []
+ },
+ {
+  "team": "Long Beach",
+  "name": "Joseph Lee",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.7536,
+   "trust_stats": 0.1054,
+   "offense_weight": 0.6666,
+   "patience": 0.1648,
+   "loyalty": 0.616,
+   "risk": 0.9611,
+   "skill": 0.8301,
+   "scouting": 0.5437
+  },
+  "tier_offsets": [
+   361.73,
+   279.79,
+   184.6,
+   130.18
+  ],
+  "k": 92.1,
+  "aging_scale": 0.9834,
+  "record": []
+ },
+ {
+  "team": "Birmingham",
+  "name": "William Smith",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0454,
+   "trust_stats": 0.779,
+   "offense_weight": 0.3644,
+   "patience": 0.4469,
+   "loyalty": 0.9524,
+   "risk": 0.4865,
+   "skill": 0.0107,
+   "scouting": 0.2593
+  },
+  "tier_offsets": [
+   341.18,
+   263.64,
+   222.51,
+   71.0
+  ],
+  "k": 80.15,
+  "aging_scale": 0.6216,
+  "record": []
+ },
+ {
+  "team": "Vancouver",
+  "name": "Stanley Haynes",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.2468,
+   "trust_stats": 0.7464,
+   "offense_weight": 0.4792,
+   "patience": 0.953,
+   "loyalty": 0.8826,
+   "risk": 0.6164,
+   "skill": 0.466,
+   "scouting": 0.291
+  },
+  "tier_offsets": [
+   345.65,
+   287.33,
+   186.59,
+   140.32
+  ],
+  "k": 294.09,
+  "aging_scale": 1.2145,
+  "record": []
+ },
+ {
+  "team": "Montreal",
+  "name": "Luis Baldwin",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.3312,
+   "trust_stats": 0.7683,
+   "offense_weight": 0.6,
+   "patience": 0.6509,
+   "loyalty": 0.8581,
+   "risk": 0.5932,
+   "skill": 0.5081,
+   "scouting": 0.2965
+  },
+  "tier_offsets": [
+   377.17,
+   274.42,
+   194.56,
+   118.79
+  ],
+  "k": 143.16,
+  "aging_scale": 1.0043,
+  "record": []
+ },
+ {
+  "team": "Vermont",
+  "name": "Robert Bruno",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.5269,
+   "trust_stats": 0.7583,
+   "offense_weight": 0.6811,
+   "patience": 0.4318,
+   "loyalty": 0.479,
+   "risk": 0.7739,
+   "skill": 0.2337,
+   "scouting": 0.3542
+  },
+  "tier_offsets": [
+   333.26,
+   265.37,
+   202.15,
+   127.18
+  ],
+  "k": 170.4,
+  "aging_scale": 1.0712,
+  "record": []
+ },
+ {
+  "team": "Knoxville",
+  "name": "James Davis",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.2473,
+   "trust_stats": 0.7645,
+   "offense_weight": 0.5366,
+   "patience": 0.8514,
+   "loyalty": 0.355,
+   "risk": 0.0031,
+   "skill": 0.566,
+   "scouting": 0.6202
+  },
+  "tier_offsets": [
+   359.8,
+   271.08,
+   194.11,
+   155.05
+  ],
+  "k": 295.72,
+  "aging_scale": 0.9339,
+  "record": []
+ },
+ {
+  "team": "Macon",
+  "name": "Refugio Nichols",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.474,
+   "trust_stats": 0.8429,
+   "offense_weight": 0.4993,
+   "patience": 0.2009,
+   "loyalty": 0.8917,
+   "risk": 0.9662,
+   "skill": 0.4404,
+   "scouting": 0.9915
+  },
+  "tier_offsets": [
+   359.11,
+   287.01,
+   175.82,
+   131.95
+  ],
+  "k": 204.42,
+  "aging_scale": 0.99,
+  "record": []
+ },
+ {
+  "team": "Tacoma",
+  "name": "Jose Castro",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0941,
+   "trust_stats": 0.0533,
+   "offense_weight": 0.4138,
+   "patience": 0.6911,
+   "loyalty": 0.395,
+   "risk": 0.2862,
+   "skill": 0.4687,
+   "scouting": 0.6326
+  },
+  "tier_offsets": [
+   380.78,
+   292.83,
+   202.21,
+   120.98
+  ],
+  "k": 169.43,
+  "aging_scale": 1.2393,
+  "record": []
+ },
+ {
+  "team": "Cheyenne",
+  "name": "Nicole Montanez",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.4143,
+   "trust_stats": 0.3069,
+   "offense_weight": 0.3756,
+   "patience": 0.4511,
+   "loyalty": 0.2259,
+   "risk": 0.1049,
+   "skill": 0.2087,
+   "scouting": 0.5876
+  },
+  "tier_offsets": [
+   326.89,
+   260.5,
+   152.12,
+   127.18
+  ],
+  "k": 244.43,
+  "aging_scale": 0.8565,
+  "record": []
+ },
+ {
+  "team": "Anaheim",
+  "name": "Jennifer Johnson",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0473,
+   "trust_stats": 0.2524,
+   "offense_weight": 0.3489,
+   "patience": 0.0027,
+   "loyalty": 0.7566,
+   "risk": 0.8838,
+   "skill": 0.9362,
+   "scouting": 0.957
+  },
+  "tier_offsets": [
+   364.36,
+   270.36,
+   189.16,
+   121.35
+  ],
+  "k": 76.68,
+  "aging_scale": 0.9973,
+  "record": []
+ },
+ {
+  "team": "Gary",
+  "name": "Sam Goetz",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8585,
+   "trust_stats": 0.032,
+   "offense_weight": 0.3948,
+   "patience": 0.471,
+   "loyalty": 0.7057,
+   "risk": 0.3345,
+   "skill": 0.0636,
+   "scouting": 0.3827
+  },
+  "tier_offsets": [
+   384.48,
+   289.33,
+   176.9,
+   111.73
+  ],
+  "k": 174.56,
+  "aging_scale": 0.846,
+  "record": []
+ },
+ {
+  "team": "Duluth",
+  "name": "Tony Miranda",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.2764,
+   "trust_stats": 0.8442,
+   "offense_weight": 0.4977,
+   "patience": 0.309,
+   "loyalty": 0.2165,
+   "risk": 0.6526,
+   "skill": 0.0935,
+   "scouting": 0.356
+  },
+  "tier_offsets": [
+   361.47,
+   282.95,
+   180.39,
+   127.84
+  ],
+  "k": 69.08,
+  "aging_scale": 0.5542,
+  "record": []
+ },
+ {
+  "team": "Ft. Worth",
+  "name": "Edward Merritt",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8041,
+   "trust_stats": 0.4421,
+   "offense_weight": 0.4707,
+   "patience": 0.5431,
+   "loyalty": 0.9897,
+   "risk": 0.9995,
+   "skill": 0.0734,
+   "scouting": 0.6532
+  },
+  "tier_offsets": [
+   400.98,
+   281.97,
+   169.29,
+   146.04
+  ],
+  "k": 323.84,
+  "aging_scale": 0.9416,
+  "record": []
+ },
+ {
+  "team": "Eugene",
+  "name": "Terrance Maldonado",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8688,
+   "trust_stats": 0.6877,
+   "offense_weight": 0.4759,
+   "patience": 0.1073,
+   "loyalty": 0.7297,
+   "risk": 0.956,
+   "skill": 0.6438,
+   "scouting": 0.4808
+  },
+  "tier_offsets": [
+   358.39,
+   279.05,
+   172.09,
+   119.14
+  ],
+  "k": 101.42,
+  "aging_scale": 0.9488,
+  "record": []
+ },
+ {
+  "team": "Davenport",
+  "name": "Andrew Fields",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.0872,
+   "trust_stats": 0.373,
+   "offense_weight": 0.6791,
+   "patience": 0.992,
+   "loyalty": 0.5506,
+   "risk": 0.2594,
+   "skill": 0.4982,
+   "scouting": 0.1618
+  },
+  "tier_offsets": [
+   372.21,
+   280.15,
+   178.14,
+   153.86
+  ],
+  "k": 340.04,
+  "aging_scale": 1.0215,
+  "record": []
+ },
+ {
+  "team": "Winnipeg",
+  "name": "Darlene Napier",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8843,
+   "trust_stats": 0.7969,
+   "offense_weight": 0.3529,
+   "patience": 0.3063,
+   "loyalty": 0.7204,
+   "risk": 0.5505,
+   "skill": 0.4183,
+   "scouting": 0.2043
+  },
+  "tier_offsets": [
+   381.79,
+   256.05,
+   173.39,
+   139.48
+  ],
+  "k": 78.56,
+  "aging_scale": 1.0101,
+  "record": []
+ },
+ {
+  "team": "W. Texas",
+  "name": "Tony Ryder",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.2531,
+   "trust_stats": 0.0861,
+   "offense_weight": 0.3595,
+   "patience": 0.3908,
+   "loyalty": 0.818,
+   "risk": 0.4628,
+   "skill": 0.9009,
+   "scouting": 0.8267
+  },
+  "tier_offsets": [
+   364.56,
+   277.67,
+   192.95,
+   123.26
+  ],
+  "k": 124.26,
+  "aging_scale": 0.9833,
+  "record": []
+ },
+ {
+  "team": "Tallahassee",
+  "name": "Theron Hogg",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.8933,
+   "trust_stats": 0.4458,
+   "offense_weight": 0.4283,
+   "patience": 0.9456,
+   "loyalty": 0.603,
+   "risk": 0.3016,
+   "skill": 0.8405,
+   "scouting": 0.8188
+  },
+  "tier_offsets": [
+   374.24,
+   274.81,
+   185.19,
+   122.18
+  ],
+  "k": 243.16,
+  "aging_scale": 1.0358,
+  "record": []
+ },
+ {
+  "team": "Nashville",
+  "name": "Douglas Baker",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.3941,
+   "trust_stats": 0.8917,
+   "offense_weight": 0.4253,
+   "patience": 0.2711,
+   "loyalty": 0.0893,
+   "risk": 0.3759,
+   "skill": 0.7039,
+   "scouting": 0.8098
+  },
+  "tier_offsets": [
+   368.59,
+   278.96,
+   196.52,
+   112.59
+  ],
+  "k": 96.63,
+  "aging_scale": 1.1107,
+  "record": []
+ },
+ {
+  "team": "Pensacola",
+  "name": "David Rodriguez",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.2982,
+   "trust_stats": 0.7281,
+   "offense_weight": 0.3934,
+   "patience": 0.3862,
+   "loyalty": 0.6947,
+   "risk": 0.4142,
+   "skill": 0.9938,
+   "scouting": 0.1421
+  },
+  "tier_offsets": [
+   365.96,
+   272.31,
+   188.64,
+   123.03
+  ],
+  "k": 128.2,
+  "aging_scale": 0.9994,
+  "record": []
+ },
+ {
+  "team": "Ottawa",
+  "name": "Dorothy Taylor",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.7397,
+   "trust_stats": 0.9201,
+   "offense_weight": 0.5314,
+   "patience": 0.6981,
+   "loyalty": 0.1966,
+   "risk": 0.323,
+   "skill": 0.7178,
+   "scouting": 0.749
+  },
+  "tier_offsets": [
+   367.56,
+   265.41,
+   186.3,
+   112.14
+  ],
+  "k": 220.7,
+  "aging_scale": 1.0684,
+  "record": []
+ },
+ {
+  "team": "Mesa",
+  "name": "Myrtle Acevedo",
+  "hired": 2034,
+  "traits": {
+   "horizon": 0.9209,
+   "trust_stats": 0.2018,
+   "offense_weight": 0.4251,
+   "patience": 0.7281,
+   "loyalty": 0.8457,
+   "risk": 0.5577,
+   "skill": 0.1251,
+   "scouting": 0.6942
+  },
+  "tier_offsets": [
+   337.86,
+   256.09,
+   178.62,
+   115.69
+  ],
+  "k": 158.71,
+  "aging_scale": 0.6878,
+  "record": []
+ }
+]

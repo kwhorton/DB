@@ -83,3 +83,19 @@ def promotion_picture(tier, tiers, teams, n, rounds, current_week):
         'down_tier': tiers[pos + 1] if can_relegate else None,
         'last_week': LAST_REGULAR_WEEK,
     }
+
+
+def season_moves(all_tiers_data, tiers):
+    """{team_name: next season's tier} after a finished season, from the
+    saved season's standings and playoffs (season_all_tiers.pkl's dict)."""
+    moves = {}
+    for tier, data in all_tiers_data.items():
+        teams = data['teams']
+        n = len(teams[0].score)
+        pic = promotion_picture(tier, tiers, teams, n, data['playoff_rounds'], PLAYOFF_WEEKS[-1])
+        pos = tiers.index(tier)
+        for t in teams:
+            status = pic['status'].get(t.team_name)
+            moves[t.team_name] = (tiers[pos + 1] if status == 'relegated'
+                                  else tiers[pos - 1] if status else tier)
+    return moves
