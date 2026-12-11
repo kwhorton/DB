@@ -80,7 +80,33 @@
     .locked { text-align: center; padding: 50px 20px; color: #666; }
     .locked .btn { margin-top: 16px; }
     details summary { cursor: pointer; color: #667eea; margin: 6px 0; }
+    /* New tiers layout and map (moves step) */
+    .tier-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .tier-grid .div-col h4 { font-size: 13px; color: white; padding: 4px 8px; border-radius: 4px; margin-bottom: 4px; }
+    .tier-grid ul { list-style: none; font-size: 13px; }
+    .tier-grid li { padding: 3px 6px; border-bottom: 1px solid #f3f3f3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tier-grid li a { color: #333; text-decoration: none; }
+    .tier-grid li a:hover { text-decoration: underline; }
+    .tier-grid li.moved-up { background: #eaf6ec; }
+    .tier-grid li.moved-down { background: #fbecec; }
+    .tier-grid .newdiv { color: #888; font-size: 11px; }
+    .layout-key { font-size: 13px; color: #666; margin: -4px 0 12px; }
+    .layout-key span { margin-right: 14px; }
+    .map-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .map-bar select { padding: 5px 9px; border: 1px solid #ccc; border-radius: 4px; font-weight: bold; }
+    #offMap { height: 560px; border-radius: 8px; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 13px; color: #333; align-items: center; }
+    .legend-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(0,0,0,0.3); }
+    .pin-moved { display: flex; align-items: center; justify-content: center; border-radius: 50%; color: white;
+                 font-weight: bold; font-size: 13px; line-height: 1; box-shadow: 0 0 0 2px white, 0 0 0 4px var(--ring); }
+    @media (max-width: 760px) { .tier-grid { grid-template-columns: repeat(2, 1fr); } #offMap { height: 420px; } }
 </style>
+{% if step == 'moves' and not locked %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+{% endif %}
 {% endblock %}
 
 {% macro grade(g) -%}
@@ -207,6 +233,117 @@
             {% endfor %}
         </table>
     </div>
+
+    {% set div_colors = {'East': '#2563eb', 'Midwest': '#16a34a', 'South': '#dc2626', 'West': '#d97706'} %}
+    <div class="panel">
+        <h3>The new tiers</h3>
+        <p class="layout-key">
+            <span class="up">&uarr;</span> promoted &nbsp;
+            <span class="down">&darr;</span> relegated &nbsp;
+            <span class="newdiv">(was East)</span> changed division
+        </p>
+        <div class="two-col">
+            {% for t in data.layout %}
+            <div>
+                <h3 style="font-size:15px; margin-bottom:8px;">{{ t.tier }}</h3>
+                <div class="tier-grid">
+                    {% for d in t.divisions %}
+                    <div class="div-col">
+                        <h4 style="background: {{ div_colors.get(d.name, '#4b5563') }}">{{ d.name }}</h4>
+                        <ul>
+                            {% for x in d.teams %}
+                            <li class="{{ 'moved-up' if x.status == 'up' else ('moved-down' if x.status == 'down') }}"
+                                title="{{ x.team }}{% if x.status != 'same' %}: {{ 'promoted' if x.status == 'up' else 'relegated' }} from {{ x.old_tier }}{% endif %}{% if x.new_division %}, was in the {{ x.old_division }} division{% endif %}">
+                                {% if x.status == 'up' %}<span class="up">&uarr;</span>{% elif x.status == 'down' %}<span class="down">&darr;</span>{% endif %}
+                                <a href="{{ url_for('team_page', team_name=x.team, set_tier=x.tier) }}">{{ x.team }}</a>
+                                {% if x.new_division %}<span class="newdiv">(was {{ x.old_division }})</span>{% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="map-bar">
+            <h3 style="margin:0">Where the teams now sit</h3>
+            <label>Tier:
+                <select id="offMapTier">
+                    <option value="all">All tiers</option>
+                    {% for t in tiers %}<option value="{{ t }}" {% if t == current_tier %}selected{% endif %}>{{ t }}</option>{% endfor %}
+                </select>
+            </label>
+        </div>
+        <div id="offMap"></div>
+        <div class="map-legend" id="offMapLegend"></div>
+        <p class="note" style="margin-top:8px">Colors are the new divisions. Arrows mark promoted (green ring) and relegated (red ring) teams. Click a team to open its page.</p>
+        {% if data.unmapped %}<p class="note">No map location yet for: {{ data.unmapped|join(', ') }}</p>{% endif %}
+    </div>
+    <script>
+    (function () {
+        if (typeof L === 'undefined') {
+            document.getElementById('offMap').innerHTML = '<p class="note" style="padding:20px">The map could not load.</p>';
+            return;
+        }
+        const PINS = {{ data.pins|tojson }};
+        const DIVS = {{ data.divisions|tojson }};
+        const COLORS = {{ div_colors|tojson }};
+        const colorOf = d => COLORS[d] || '#4b5563';
+        const TEAM_URL = {{ url_for('team_page', team_name='__T__')|tojson }};
+        const map = L.map('offMap', {worldCopyJump: true}).setView([39.5, -96], 4);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 12,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        const layer = L.layerGroup().addTo(map);
+
+        function describe(p) {
+            let s = `<strong>${p.team}</strong><br>${p.tier}, ${p.division}`;
+            if (p.status !== 'same') s += `<br>${p.status === 'up' ? 'Promoted' : 'Relegated'} from ${p.old_tier}`;
+            if (p.new_division) s += `<br>Was in the ${p.old_division} division`;
+            return s;
+        }
+        function draw(tier) {
+            layer.clearLayers();
+            const shown = PINS.filter(p => tier === 'all' || p.tier === tier);
+            // Moved teams last, so they sit on top
+            shown.sort((a, b) => (a.status !== 'same') - (b.status !== 'same'));
+            shown.forEach(p => {
+                let m;
+                if (p.status === 'same') {
+                    m = L.circleMarker([p.lat, p.lng], {radius: 7, color: '#fff', weight: 2,
+                                                        fillColor: colorOf(p.division), fillOpacity: 0.95});
+                } else {
+                    const ring = p.status === 'up' ? '#23733a' : '#a12b2b';
+                    m = L.marker([p.lat, p.lng], {zIndexOffset: 1000, icon: L.divIcon({
+                        className: '', iconSize: [20, 20], iconAnchor: [10, 10],
+                        html: `<div class="pin-moved" style="width:20px;height:20px;background:${colorOf(p.division)};--ring:${ring}">${p.status === 'up' ? '&uarr;' : '&darr;'}</div>`
+                    })});
+                }
+                m.bindTooltip(describe(p), {direction: 'top', offset: [0, -8]});
+                m.on('click', () => { window.location.href = TEAM_URL.replace('__T__', encodeURIComponent(p.team)) + '?set_tier=' + encodeURIComponent(p.tier); });
+                layer.addLayer(m);
+            });
+            const counts = {up: 0, down: 0};
+            shown.forEach(p => { if (p.status in counts) counts[p.status]++; });
+            document.getElementById('offMapLegend').innerHTML = DIVS.map(d =>
+                `<span><span class="legend-swatch" style="background:${colorOf(d)}"></span>${d}</span>`).join('') +
+                `<span><span class="up">&uarr;</span> ${counts.up} promoted</span><span><span class="down">&darr;</span> ${counts.down} relegated</span>`;
+        }
+        function fit(tier) {
+            // Frame the mainland teams; Alaska and Hawaii would zoom the map far out
+            const pts = PINS.filter(p => (tier === 'all' || p.tier === tier) && p.lng > -140).map(p => [p.lat, p.lng]);
+            if (pts.length) map.fitBounds(pts, {padding: [30, 30]});
+        }
+        const sel = document.getElementById('offMapTier');
+        sel.addEventListener('change', () => { fit(sel.value); draw(sel.value); });
+        fit(sel.value); draw(sel.value);
+    })();
+    </script>
 
     {% elif step == 'retirements' %}
     <div class="panel">

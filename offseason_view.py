@@ -14,6 +14,8 @@ from collections import Counter, defaultdict
 
 import pandas as pd
 
+from team_locations import TEAM_LOCATIONS
+
 TIERS = ['Tier 1', 'Tier 2', 'Tier 3', 'Tier 4']
 DIVISIONS = ['East', 'Midwest', 'South', 'West']
 
@@ -62,6 +64,9 @@ def gm_reason(reason):
 
 RETIRE_REASONS = {'impact fell': 'impact fell', 'bottom quarter of tier': 'bottom quarter of the tier',
                   'few games played': 'few games played', 'team relegated': 'team relegated'}
+
+
+DIVISION_ORDER = ['West', 'Midwest', 'South', 'East']      # roughly west to east, for the tier layout
 
 
 def where_in_tier(pct):
@@ -181,7 +186,26 @@ class Offseason:
                    for t in self.tier if self.division[t] != self.old_division.get(t)]
         new_div.sort(key=lambda r: (TIERS.index(r['tier']), r['to'], r['team']))
         arrivals = [{'tier': t, 'up': rows[t]['up'], 'down': rows[t]['down']} for t in TIERS]
-        return {'arrivals': arrivals, 'new_divisions': new_div}
+
+        # The new tiers, division by division, and where every team sits on the map
+        def status(t):
+            old = self.old_tier.get(t, self.tier[t])
+            return 'same' if old == self.tier[t] else ('up' if TIERS.index(self.tier[t]) < TIERS.index(old) else 'down')
+        teams = [{'team': t, 'tier': self.tier[t], 'division': self.division[t], 'status': status(t),
+                  'old_tier': self.old_tier.get(t), 'old_division': self.old_division.get(t),
+                  'new_division': self.division[t] != self.old_division.get(t)}
+                 for t in self.tier]
+        order = [d for d in DIVISION_ORDER if d in self.division.values()]
+        order += sorted(set(self.division.values()) - set(order))
+        layout = [{'tier': tr, 'divisions': [
+                      {'name': d, 'teams': sorted((x for x in teams if x['tier'] == tr and x['division'] == d),
+                                                  key=lambda x: x['team'])}
+                      for d in order]}
+                  for tr in TIERS]
+        pins = [dict(x, lat=TEAM_LOCATIONS[x['team']][0], lng=TEAM_LOCATIONS[x['team']][1])
+                for x in teams if x['team'] in TEAM_LOCATIONS]
+        return {'arrivals': arrivals, 'new_divisions': new_div, 'layout': layout, 'pins': pins,
+                'divisions': order, 'unmapped': sorted(x['team'] for x in teams if x['team'] not in TEAM_LOCATIONS)}
 
     def retirements(self, tier):
         rows = [self.player(r['pid'], team=r['team'], tier=self.tier[r['team']], rating=r['rating'],

@@ -470,7 +470,7 @@ def main():
     ap.add_argument('--no-call-ups', action='store_true', help='players move only when cut')
     ap.add_argument('--no-contracts', action='store_true', help='one-year deals (as before contracts)')
     ap.add_argument('--relegated-call-ups', type=int, default=None, metavar='N',
-                    help='players the tier above may call up from each team it relegated '
+                    help='players the tiers above may call up, in total, from each relegated team '
                          '(default: offseason.RELEGATED_CALL_UPS)')
     ap.add_argument('--any-call-ups', action='store_true',
                     help='call-ups of any player on a lower-tier team, even one just relegated (the old rule)')

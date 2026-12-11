@@ -85,7 +85,7 @@ def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
     call_ups_by_last_tier: a team can call up only players who played in a
         lower tier than its own last season (so relegated teams keep their
         players for a season), apart from relegated_call_ups players from
-        each relegated team; False: any player on a lower-tier team
+        each relegated team, by all higher tiers together; False: any player on a lower-tier team
     contracts: ContractParams to use contracts (contracts.py), or None for
         one-year deals (everyone out of contract every offseason)
     A player dict: pid, entry, attrs, traits, hype, background,
