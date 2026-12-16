@@ -15,7 +15,8 @@ rookies and the unsigned pool. A team can only call up players who played in a
 lower tier than its own last season: a team just relegated keeps its players
 for a season instead of losing them to the tier it left, apart from a few
 (protected_cap, 2 in the league) that the tiers above may still call up
-between them. A contract doesn't block a call-up: a move up is
+between them. No team loses more than call_up_cap players (3 in the league)
+to call-ups in one offseason. A contract doesn't block a call-up: a move up is
 one the player agrees to (contracts.py).
 """
 from dataclasses import dataclass
@@ -41,7 +42,7 @@ def leaves_after_cut(season, rng, params=MarketParams()):
 
 
 def signing_rounds(teams, openings, values, available, cut_by, rng, roster_of=None, last_tier=None,
-                   protected_cap=0):
+                   protected_cap=0, call_up_cap=0):
     """Fill openings.
     teams: [{'name', 'tier_idx', 'notoriety'}] in GM order (rows of values)
     openings: [int] per team
@@ -88,6 +89,7 @@ def signing_rounds(teams, openings, values, available, cut_by, rng, roster_of=No
     tie = rng.random((len(teams), n_players))           # each player's coin flips between teams
     signings, rnd = [], 0
     taken_from = {}                                     # relegated team -> its players called up, all tiers
+    lost = {}                                           # any team -> its players called up, all tiers
 
     for tier in sorted(set(tier_of_team)):
         tier_teams = [ti for ti in range(len(teams)) if tier_of_team[ti] == tier]
@@ -115,10 +117,14 @@ def signing_rounds(teams, openings, values, available, cut_by, rng, roster_of=No
                 pointer[ti] += 1
                 current = held.get(pi)
                 if current is None:
+                    if call_up_cap and callup[pi] and lost.get(owner[pi], 0) >= call_up_cap:
+                        continue                        # their team has lost its limit
                     if protected[pi]:
                         if taken_from.get(owner[pi], 0) >= protected_cap:
-                            continue                    # their team has lost its limit
+                            continue                    # their (relegated) team has lost its limit
                         taken_from[owner[pi]] = taken_from.get(owner[pi], 0) + 1
+                    if callup[pi]:
+                        lost[owner[pi]] = lost.get(owner[pi], 0) + 1
                     held[pi] = (ti, rnd)
                     holding[ti] += 1
                 elif (notoriety[ti], tie[ti, pi]) > (notoriety[current[0]], tie[current[0], pi]):
