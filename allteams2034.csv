@@ -2,128 +2,128 @@ Team,Level,Division,Notoriety,Score
 Washington,Tier 1,East,5.0,398.428125
 Raleigh,Tier 1,East,4.0,391.421875
 Long Island,Tier 1,East,4.0,364.415625
-Atlantic City,Tier 1,East,3.0,362.178125
+Atlantic City,Tier 1,East,3.0,360.459375
 Miami,Tier 1,East,4.5,351.846875
 Brooklyn,Tier 1,East,3.5,350.553125
-Rochester,Tier 1,East,2.5,349.9125
-Trenton,Tier 1,East,1.5,339.975
+Rochester,Tier 1,East,2.5,346.353125
+Trenton,Tier 1,East,1.5,338.975
 Minnesota,Tier 1,Midwest,5.0,396.953125
 Buffalo,Tier 1,Midwest,3.0,385.33437499999997
-Wichita,Tier 1,Midwest,2.5,380.3625
+Wichita,Tier 1,Midwest,2.5,374.653125
 Memphis,Tier 1,Midwest,4.5,361.89374999999995
 Cincinnati,Tier 1,Midwest,4.0,356.82500000000005
-Columbus,Tier 1,Midwest,3.5,350.22499999999997
+Columbus,Tier 1,Midwest,3.5,349.78749999999997
 Chicago,Tier 1,Midwest,4.5,343.05625
-Dayton,Tier 1,Midwest,2.0,323.55625
+Dayton,Tier 1,Midwest,2.0,324.625
 Mississippi,Tier 1,South,4.0,389.390625
-Albuquerque,Tier 1,South,2.5,381.16875000000005
+Albuquerque,Tier 1,South,2.5,380.0625
 San Antonio,Tier 1,South,4.5,367.3375
 Orlando,Tier 1,South,5.0,354.60625000000005
 Dallas,Tier 1,South,4.5,348.875
 Oklahoma City,Tier 1,South,3.5,346.37812499999995
 New Orleans,Tier 1,South,5.0,326.365625
-Baton Rouge,Tier 1,South,2.0,305.828125
+Baton Rouge,Tier 1,South,2.0,302.734375
 Seattle,Tier 1,West,5.0,411.16875
 Phoenix,Tier 1,West,5.0,399.36249999999995
 Los Angeles,Tier 1,West,5.0,396.671875
-Billings,Tier 1,West,2.0,376.8625
 Portland,Tier 1,West,4.5,363.384375
-Tucson,Tier 1,West,2.5,328.328125
+Billings,Tier 1,West,2.0,363.08125
+Tucson,Tier 1,West,2.5,326.25
 Colo Springs,Tier 1,West,2.5,326.15625
 Hawaii,Tier 1,West,3.0,318.78125
-Philadelphia,Tier 2,East,4.0,291.503125
+Philadelphia,Tier 2,East,4.0,280.821875
 Toledo,Tier 2,East,2.0,273.02187499999997
-New Jersey,Tier 2,East,4.0,257.35
-WB Scranton,Tier 2,East,2.0,254.903125
-Annapolis,Tier 2,East,2.5,254.490625
+WB Scranton,Tier 2,East,2.0,260.39687499999997
+Annapolis,Tier 2,East,2.5,258.9
+New Jersey,Tier 2,East,4.0,257.075
+Richmond,Tier 2,East,3.0,256.50937500000003
 Ann Arbor,Tier 2,East,1.0,248.20625
-Akron,Tier 2,East,1.5,241.35
-Richmond,Tier 2,East,3.0,225.046875
-Green Bay,Tier 2,Midwest,3.5,274.2375
-Grand Rapids,Tier 2,Midwest,3.0,269.09375
+Akron,Tier 2,East,1.5,218.60625
+Grand Rapids,Tier 2,Midwest,3.0,272.540625
+Green Bay,Tier 2,Midwest,3.5,270.3625
+Milwaukee,Tier 2,Midwest,5.0,265.725
 Des Moines,Tier 2,Midwest,3.0,264.79999999999995
 S. Dakota,Tier 2,Midwest,1.0,263.95
-Ft. Wayne,Tier 2,Midwest,1.5,249.346875
-Kansas City,Tier 2,Midwest,3.0,244.77187499999997
-Milwaukee,Tier 2,Midwest,5.0,241.1875
-Fargo,Tier 2,Midwest,3.0,224.3
-Atlanta,Tier 2,South,5.0,287.725
-Huntington,Tier 2,South,1.0,274.45
+Ft. Wayne,Tier 2,Midwest,1.5,256.9625
+Kansas City,Tier 2,Midwest,3.0,240.784375
+Fargo,Tier 2,Midwest,3.0,217.675
+Atlanta,Tier 2,South,5.0,287.04999999999995
 Indianapolis,Tier 2,South,4.5,267.765625
-Jacksonville,Tier 2,South,4.0,265.184375
-Tampa Bay,Tier 2,South,3.5,261.071875
-Montgomery,Tier 2,South,2.5,253.425
-West Virginia,Tier 2,South,3.0,237.434375
-Austin,Tier 2,South,3.5,224.609375
-Spokane,Tier 2,West,3.5,290.07500000000005
+Huntington,Tier 2,South,1.0,259.49375000000003
+Tampa Bay,Tier 2,South,3.5,259.21875
+Jacksonville,Tier 2,South,4.0,254.7
+Montgomery,Tier 2,South,2.5,243.02187500000002
+West Virginia,Tier 2,South,3.0,237.74375
+Austin,Tier 2,South,3.5,226.115625
+Spokane,Tier 2,West,3.5,289.89375
 Bakersfield,Tier 2,West,1.5,281.509375
-San Francisco,Tier 2,West,5.0,278.853125
+San Francisco,Tier 2,West,5.0,280.25625
 Salt Lake City,Tier 2,West,3.5,274.096875
+Oakland,Tier 2,West,3.0,268.603125
 Las Vegas,Tier 2,West,3.5,263.04375
 Denver,Tier 2,West,4.5,259.08124999999995
-Oakland,Tier 2,West,3.0,258.70625
 Sacramento,Tier 2,West,4.0,256.090625
-New York,Tier 3,East,4.5,217.97812499999998
 "Portland, ME",Tier 3,East,1.0,216.146875
-Connecticut,Tier 3,East,2.5,191.91250000000002
-Syracuse,Tier 3,East,2.0,186.690625
-Springfield,Tier 3,East,1.5,183.1375
+New York,Tier 3,East,4.5,214.259375
+Connecticut,Tier 3,East,2.5,190.20937500000002
+Syracuse,Tier 3,East,2.0,187.28750000000002
+Rhode Island,Tier 3,East,2.0,180.515625
+Springfield,Tier 3,East,1.5,177.09375
 Boston,Tier 3,East,3.5,174.796875
 Manchester,Tier 3,East,1.5,171.465625
-Rhode Island,Tier 3,East,2.0,169.50625
-Pittsburgh,Tier 3,Midwest,4.5,207.27499999999998
-Lincoln,Tier 3,Midwest,1.5,206.003125
-St. Louis,Tier 3,Midwest,4.0,204.83437500000002
+St. Louis,Tier 3,Midwest,4.0,204.940625
+Pittsburgh,Tier 3,Midwest,4.5,204.703125
 Omaha,Tier 3,Midwest,2.5,203.38125
+Cleveland,Tier 3,Midwest,4.0,202.640625
+Lincoln,Tier 3,Midwest,1.5,196.66250000000002
 Detroit,Tier 3,Midwest,4.0,191.609375
-Madison,Tier 3,Midwest,1.5,172.365625
-Lexington,Tier 3,Midwest,1.5,171.88125000000002
-Cleveland,Tier 3,Midwest,4.0,167.51874999999998
-Charlotte,Tier 3,South,4.0,225.325
-Charleston,Tier 3,South,3.5,222.2375
-Virginia Beach,Tier 3,South,2.5,207.45
-Delaware,Tier 3,South,2.5,206.00937499999998
-Baltimore,Tier 3,South,4.0,199.065625
-Shreveport,Tier 3,South,2.5,197.6375
+Lexington,Tier 3,Midwest,1.5,165.190625
+Madison,Tier 3,Midwest,1.5,163.0125
+Charlotte,Tier 3,South,4.0,226.42812499999997
+Charleston,Tier 3,South,3.5,221.078125
+Virginia Beach,Tier 3,South,2.5,209.0875
+Delaware,Tier 3,South,2.5,202.85625000000002
+Shreveport,Tier 3,South,2.5,201.89999999999998
+Baltimore,Tier 3,South,4.0,197.090625
 Houston,Tier 3,South,3.5,177.996875
-Savannah,Tier 3,South,2.0,157.003125
-Fresno,Tier 3,West,3.0,205.865625
-El Paso,Tier 3,West,2.0,202.95937500000002
+Savannah,Tier 3,South,2.0,156.40312500000002
+Fresno,Tier 3,West,3.0,206.27499999999998
+El Paso,Tier 3,West,2.0,203.596875
+San Jose,Tier 3,West,3.0,194.06875
 Stockton,Tier 3,West,2.0,191.903125
-San Diego,Tier 3,West,3.5,182.45
-San Jose,Tier 3,West,3.0,181.03125
+San Diego,Tier 3,West,3.5,179.325
 Santa Fe,Tier 3,West,1.5,173.015625
-Boise,Tier 3,West,1.5,154.371875
-Norman,Tier 3,West,1.0,139.19375
-Knoxville,Tier 4,East,1.5,158.00625
-Montreal,Tier 4,East,3.0,157.43125
-Winston-Salem,Tier 4,East,1.5,153.35312499999998
-Macon,Tier 4,East,1.0,151.496875
-Toronto,Tier 4,East,3.0,141.728125
-Morgantown,Tier 4,East,1.0,136.425
-Ottawa,Tier 4,East,2.0,133.8375
-Vermont,Tier 4,East,1.0,128.9
-Louisville,Tier 4,Midwest,2.5,169.08125
+Boise,Tier 3,West,1.5,157.13750000000002
+Norman,Tier 3,West,1.0,138.69375
+Winston-Salem,Tier 4,East,1.5,160.015625
+Toronto,Tier 4,East,3.0,159.334375
+Montreal,Tier 4,East,3.0,158.440625
+Knoxville,Tier 4,East,1.5,155.45
+Morgantown,Tier 4,East,1.0,140.346875
+Macon,Tier 4,East,1.0,140.04062499999998
+Vermont,Tier 4,East,1.0,127.271875
+Ottawa,Tier 4,East,2.0,126.275
+Louisville,Tier 4,Midwest,2.5,164.61874999999998
 S. Illinois,Tier 4,Midwest,1.0,162.4125
-Cheyenne,Tier 4,Midwest,1.0,154.84375
-Nashville,Tier 4,Midwest,2.5,148.565625
-Gary,Tier 4,Midwest,1.0,144.746875
-Duluth,Tier 4,Midwest,1.0,141.58437500000002
-Davenport,Tier 4,Midwest,1.0,141.346875
-Winnipeg,Tier 4,Midwest,2.0,136.75625
-Tulsa,Tier 4,South,1.5,167.94687499999998
-Little Rock,Tier 4,South,2.5,154.73125
-Tallahassee,Tier 4,South,1.5,154.03125
-Ft. Worth,Tier 4,South,2.0,148.3125
-W. Texas,Tier 4,South,1.0,147.9125
+Cheyenne,Tier 4,Midwest,1.0,146.709375
+Gary,Tier 4,Midwest,1.0,144.10312499999998
+Duluth,Tier 4,Midwest,1.0,142.759375
+Nashville,Tier 4,Midwest,2.5,139.246875
+Winnipeg,Tier 4,Midwest,2.0,139.009375
+Davenport,Tier 4,Midwest,1.0,136.73125
+Tulsa,Tier 4,South,1.5,166.04375
+Tallahassee,Tier 4,South,1.5,152.396875
+W. Texas,Tier 4,South,1.0,150.940625
+Little Rock,Tier 4,South,2.5,148.44687499999998
+Birmingham,Tier 4,South,2.5,146.09375
 Pensacola,Tier 4,South,1.0,141.43124999999998
-Birmingham,Tier 4,South,2.5,134.94687499999998
-Arlington,Tier 4,South,2.0,131.709375
-Alaska,Tier 4,West,2.0,164.59375
-Vancouver,Tier 4,West,2.5,153.10625
-Anaheim,Tier 4,West,2.5,146.7625
-Tacoma,Tier 4,West,1.0,143.834375
-Mesa,Tier 4,West,1.0,134.00625
-Long Beach,Tier 4,West,1.0,131.4625
-Eugene,Tier 4,West,1.0,130.25
-Reno,Tier 4,West,2.0,111.08125
+Arlington,Tier 4,South,2.0,139.9875
+Ft. Worth,Tier 4,South,2.0,138.825
+Alaska,Tier 4,West,2.0,163.84375
+Anaheim,Tier 4,West,2.5,147.159375
+Reno,Tier 4,West,2.0,144.36875
+Tacoma,Tier 4,West,1.0,144.20625
+Vancouver,Tier 4,West,2.5,144.15625
+Mesa,Tier 4,West,1.0,133.00625000000002
+Eugene,Tier 4,West,1.0,131.29062499999998
+Long Beach,Tier 4,West,1.0,130.25

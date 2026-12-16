@@ -124,6 +124,7 @@ CALL_UPS = True       # teams may sign players from lower-tier teams (market.sig
 CONTRACTS = True      # multi-year contracts (contracts.py); False: one-year deals
 CALL_UPS_BY_LAST_TIER = True   # call-ups only of players who played in a lower tier last season
 from offseason import RELEGATED_CALL_UPS  # ...apart from this many per relegated team
+from offseason import CALL_UP_CAP         # most players any team loses to call-ups
 TEAM_NOISE = 0.67     # standings noise, as a share of the tier's spread in team strength
                       # (2033: team rating vs. points correlated 0.83 within a tier)
 
@@ -219,11 +220,19 @@ def run(params, years, seeds, verbose, gm_params=None, first_seed=0, contract_pa
         rows = []
 
         for year in range(START_YEAR + 1, START_YEAR + 1 + years):
+            def ranks_now():
+                out = {}
+                for tr in TIERS:
+                    tt = sorted((t for t in team_list if t['tier'] == tr),
+                                key=lambda t: -np.mean([overall(p['attrs']) for p in t['roster']]))
+                    out.update({t['name']: (tr, i + 1) for i, t in enumerate(tt)})
+                return out
+            before_rank = ranks_now()
             log = run_offseason(team_list, pool, moves, lines_by_year, year, rng, taken,
                                 params, gm_params, call_ups=CALL_UPS,
                                 contracts=contract_params if CONTRACTS else None,
                                 call_ups_by_last_tier=CALL_UPS_BY_LAST_TIER,
-                                relegated_call_ups=RELEGATED_CALL_UPS)
+                                relegated_call_ups=RELEGATED_CALL_UPS, call_up_cap=CALL_UP_CAP)
             # Where teams that changed tier start in their new tier (1 = strongest)
             moved_rank = {'relegated': [], 'promoted': []}
             for name, old, new in log['moves']:
@@ -231,6 +240,11 @@ def run(params, years, seeds, verbose, gm_params=None, first_seed=0, contract_pa
                                     key=lambda t: -np.mean([overall(p['attrs']) for p in t['roster']]))
                 rank = [t['name'] for t in tier_teams].index(name) + 1
                 moved_rank['relegated' if TIERS.index(new) > TIERS.index(old) else 'promoted'].append(rank)
+            # Teams that stayed in their tier: where last season's top 8 start this one
+            after_rank = ranks_now()
+            stayed_top = [after_rank[n][1] for n, (tr, rk) in before_rank.items()
+                          if rk <= 8 and after_rank[n][0] == tr]
+            lost_to_callups = Counter(s['from'] for s in log['signings'] if s['kind'] == 'call-up')
             pool = log['pool']
             for kind in ('retired', 'gave_up', 'cut_left'):
                 for r in log[kind]:
@@ -322,7 +336,8 @@ def run(params, years, seeds, verbose, gm_params=None, first_seed=0, contract_pa
                 if unsigned_rookies else np.nan,
                 'overlap': np.mean(np.array(by_tier['Tier 2']) > t1_median),
                 'accuracy': accuracy, 'change_sd': np.std(changes), **contract_row,
-                'moved_rank': moved_rank})
+                'moved_rank': moved_rank, 'stayed_top': stayed_top,
+                'lost': [lost_to_callups[t['name']] for t in team_list]})
 
         for t in team_list:
             for p in t['roster']:
@@ -415,6 +430,14 @@ def print_summary(summaries, years):
         ranks = np.array([x for r in rows for x in r['moved_rank'][kind]])
         print(f'  {kind.capitalize()} teams\' rank in their new tier after the offseason (of 32): '
               f'median {np.median(ranks):.0f}, top 8: {np.mean(ranks <= 8):.0%}, bottom 8: {np.mean(ranks >= 25):.0%}')
+    st = np.array([x for r in rows for x in r['stayed_top']])
+    print(f'  Last season\'s top 8 that stayed in their tier, rank after the offseason: '
+          f'median {np.median(st):.0f}, still top 8: {np.mean(st <= 8):.0%}, bottom half: {np.mean(st >= 17):.0%}, '
+          f'bottom 8: {np.mean(st >= 25):.0%}')
+    lost = np.array([x for r in rows for x in r['lost']])
+    print(f'  Players a team lost to call-ups: mean {lost.mean():.1f}, most {lost.max()}; '
+          f'teams losing 0 / 1-2 / 3 / 4+: {np.mean(lost == 0):.0%} / {np.mean((lost >= 1) & (lost <= 2)):.0%} / '
+          f'{np.mean(lost == 3):.0%} / {np.mean(lost >= 4):.0%}')
     if CONTRACTS:
         print(f'\n  Contracts: {np.mean([r["locked_share"] for r in rows]):.0%} of opening-day players were '
               f'still under an earlier contract; re-signings {np.mean([r["resigned"] for r in rows]):.0f} a year')
@@ -472,6 +495,9 @@ def main():
     ap.add_argument('--relegated-call-ups', type=int, default=None, metavar='N',
                     help='players the tiers above may call up, in total, from each relegated team '
                          '(default: offseason.RELEGATED_CALL_UPS)')
+    ap.add_argument('--call-up-cap', type=int, default=None, metavar='N',
+                    help='most players any team loses to call-ups in one offseason, 0 for no limit '
+                         '(default: offseason.CALL_UP_CAP)')
     ap.add_argument('--any-call-ups', action='store_true',
                     help='call-ups of any player on a lower-tier team, even one just relegated (the old rule)')
     ap.add_argument('--contract', action='append', default=[], metavar='NAME=VALUE',
@@ -481,7 +507,9 @@ def main():
                          '--seeds 1 starts with the real 2034 offseason)')
     ap.add_argument('--verbose', action='store_true', help='print every seed, not just the first')
     args = ap.parse_args()
-    global CALL_UPS, CONTRACTS, CALL_UPS_BY_LAST_TIER, RELEGATED_CALL_UPS
+    global CALL_UPS, CONTRACTS, CALL_UPS_BY_LAST_TIER, RELEGATED_CALL_UPS, CALL_UP_CAP
+    if args.call_up_cap is not None:
+        CALL_UP_CAP = args.call_up_cap
     if args.relegated_call_ups is not None:
         RELEGATED_CALL_UPS = args.relegated_call_ups
     CALL_UPS_BY_LAST_TIER = not args.any_call_ups

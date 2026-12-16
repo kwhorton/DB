@@ -538,6 +538,32 @@ The spreads widen because a relegated team's stars spend a season in the
 lower tier. With contracts on, the results are much the same (the limit of two
 gives a median of 4th, 72% in the top 8 and 3% in the bottom 8).
 
+**No team loses more than three players to call-ups.** Protecting relegated
+teams moved the problem: a strong team that just missed promotion became the
+obvious place for the tier above to shop. In the 2034 run before this limit,
+one Tier 3 team lost seven of its eight players to Tier 2 and fell from 3rd to
+29th. Now any team loses at most three players to call-ups in one offseason,
+counting every higher tier together (`CALL_UP_CAP = 3` in `offseason.py`,
+`--call-up-cap N` in the harness, 0 for no limit). Relegated teams keep their
+stricter limit of two.
+
+Same harness, no contracts:
+
+| Team limit | None | 2 | 3 (now) | 4 |
+|---|---|---|---|---|
+| Last season's top 8 that stayed: median rank after | 8th | 7th | 7th | 8th |
+| ... still top 8 / bottom half / bottom 8 | 52% / 23% / 9% | 63% / 12% / 2% | 57% / 17% / 6% | 53% / 21% / 7% |
+| Teams losing 0 / 1–2 / 3 / 4+ players to call-ups | 42 / 44 / 8 / 6% | 38 / 62 / 0 / 0% | 41 / 42 / 17 / 0% | 42 / 43 / 9 / 6% |
+| Relegated teams' median rank (top 8 / bottom 8) | 4th (75% / 3%) | 5th (69% / 4%) | 4th (74% / 2%) | 4th (74% / 2%) |
+| Promoted teams' median rank | 27th | 28th | 28th | 28th |
+| Call-ups a year | 154 | 138 | 150 | 151 |
+| Tier means | 364 / 262 / 174 / 125 | 364 / 261 / 173 / 124 | 368 / 267 / 176 / 124 | 365 / 262 / 169 / 122 |
+
+Only about 6% of teams ever lost four or more, so the limit changes the league
+little on average; it stops the rare gutting. With contracts on, the limit of
+three gives 57% / 17% / 4% for the top-8 row and leaves relegated and promoted
+teams where they were.
+
 ---
 
 ## 9. Test harness: many offseasons, fast
@@ -785,18 +811,23 @@ same on every visit.
 - The rookie class had 122 players (46 from college).
 - Teams made 158 cuts: 108 teams cut 1, 10 cut 2 and 10 cut 3. 28 cut players
   left the league.
-- There were 378 signings over 364 rounds: 163 call-ups, 113 players cut this
-  year and 102 rookies.
+- There were 370 signings over 344 rounds: 155 call-ups, 112 players cut this
+  year and 103 rookies.
 - No walk-ons were needed; 37 players are unsigned.
-- Starting tier means and spreads: 361 / 44, 260 / 42, 189 / 41, 146 / 31.
-- Every relegated team lost two players to higher tiers. Ten of the 12 start
-  in the top 11 of their new tier (eight in the top 5); the other two start
-  20th and 24th. The promoted teams start between 17th and 32nd.
+- Starting tier means and spreads: 360 / 46, 260 / 44, 190 / 43, 146 / 30.
+- Every relegated team lost two players to higher tiers; no other team lost
+  more than three. Ten of the 12 relegated teams start in the top 10 of their
+  new tier (eight in the top 5); the other two start 21st and 24th. The
+  promoted teams start between 18th and 32nd.
+- Of the 21 teams that were in their tier's top 8 in 2033 and stayed in it,
+  12 start in the top 8 again and none in the bottom 8 (five did before the
+  team limit).
 
-This is the third run of the 2034 offseason, with the call-up rule from
+This is the fourth run of the 2034 offseason, with both call-up limits from
 section 8. The first run (before any rule) had 394 signings and 179 call-ups,
 and its relegated teams started 19th to 32nd, except one in 2nd. The second
-run protected relegated teams completely: they all started in the top 4.
+run protected relegated teams completely: they all started in the top 4. The
+third added the limit of two per relegated team, but no limit for other teams.
 
 ---
 

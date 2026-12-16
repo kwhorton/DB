@@ -61,6 +61,7 @@ CONTRACTS_FROM = 2035
 # How many players the tier above may still call up from each team it just
 # relegated (the rest stay for a season: market.signing_rounds)
 RELEGATED_CALL_UPS = 2
+CALL_UP_CAP = 3            # most players any team loses to call-ups in one offseason (0: no limit)
 STAY_PENALTY = 1.0     # degrees (about 110 km): a small preference for staying put (assign_divisions)
 
 
@@ -73,7 +74,7 @@ def season_of(p, year):
 def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
                   dev=DevParams(), gm_params=GMParams(), call_ups=True,
                   name_gen=None, names=None, contracts=None, call_ups_by_last_tier=True,
-                  relegated_call_ups=RELEGATED_CALL_UPS):
+                  relegated_call_ups=RELEGATED_CALL_UPS, call_up_cap=CALL_UP_CAP):
     """One offseason, before season `year`. Changes `teams` in place.
 
     teams: [team dict] in a fixed order (the rows of the GMs' value matrix):
@@ -85,7 +86,9 @@ def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
     call_ups_by_last_tier: a team can call up only players who played in a
         lower tier than its own last season (so relegated teams keep their
         players for a season), apart from relegated_call_ups players from
-        each relegated team, by all higher tiers together; False: any player on a lower-tier team
+        each relegated team, by all higher tiers together;
+        call_up_cap: no team loses more than this many players to call-ups
+        (all higher tiers together; 0: no limit); False: any player on a lower-tier team
     contracts: ContractParams to use contracts (contracts.py), or None for
         one-year deals (everyone out of contract every offseason)
     A player dict: pid, entry, attrs, traits, hype, background,
@@ -209,7 +212,8 @@ def run_offseason(teams, pool, moves, lines_by_year, year, rng, taken,
         if call_ups_by_last_tier else None
     signings, n_rounds = signing_rounds(infos, openings, V, available, cut_by, rng,
                                         roster_of if call_ups else None, last_tier,
-                                        relegated_call_ups if call_ups_by_last_tier else 0)
+                                        relegated_call_ups if call_ups_by_last_tier else 0,
+                                        call_up_cap)
     log['signings'], log['rounds'] = [], n_rounds
     signed = set()
     for rnd, ti, pi, from_ti in signings:
